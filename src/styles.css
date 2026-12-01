@@ -1,0 +1,42 @@
+/* Tema escuro das telas de referência (canvas "Telas do App de gestão de projetos"). */
+:root {
+  --fundo: #191919;
+  --painel: #1f1f1f;
+  --topo: #141414;
+  --borda: #2c2c2c;
+  --texto: #e6e6e6;
+  --texto-suave: #9a9a9a;
+  --primaria: #e5484d;
+  --secundaria: #b03a48;
+  --terciaria: #d16bb5;
+  font-family: Inter, system-ui, sans-serif;
+  color: var(--texto);
+  background: var(--fundo);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+
+.app { height: 100vh; display: flex; flex-direction: column; }
+.topo {
+  height: 44px; display: flex; align-items: center; gap: 16px; padding: 0 16px;
+  background: var(--topo); border-bottom: 1px solid var(--borda); font-size: 13px;
+}
+.marca { color: var(--primaria); font-weight: 700; }
+.topo-info { margin-left: auto; color: var(--texto-suave); }
+
+.corpo { flex: 1; display: flex; min-height: 0; }
+.lateral {
+  width: 240px; padding: 12px 8px; display: flex; flex-direction: column; gap: 2px;
+  background: var(--painel); border-right: 1px solid var(--borda);
+}
+.nav {
+  text-align: left; padding: 8px 10px; border: 0; border-radius: 6px;
+  background: none; color: #b5b5b5; font: inherit; font-size: 13px; cursor: pointer;
+}
+.nav:hover { background: #2a2a2a; }
+.nav.ativo { background: #2a2a2a; color: #fff; }
+
+.conteudo { flex: 1; min-width: 0; overflow: auto; padding: 32px; }
+.vazio h1 { margin: 0 0 8px; font-size: 28px; }
+.vazio p { margin: 0; color: var(--texto-suave); line-height: 1.6; max-width: 560px; }

@@ -1,0 +1,27 @@
+// Modelo de dados: espelha o cabeçalho (frontmatter) de cada página .md.
+// Ver docs/ESPECIFICACAO.md, seção "Formato das páginas".
+
+export type TipoPagina = "primaria" | "parte" | "tarefa";
+
+export interface Pagina {
+  /** Identificador fixo (ULID). Não muda quando o arquivo é renomeado. */
+  id: string;
+  titulo: string;
+  tipo: TipoPagina;
+  /** id da página de onde esta nasceu. A página primária não tem pai. */
+  pai?: string;
+  projeto: string;
+  /** Coluna do Kanban da parte pai (só para páginas dentro de um Kanban). */
+  coluna?: string;
+  status?: string;
+  prazo?: string;
+  prioridade?: string;
+  criado: string;
+  tags: string[];
+  /** Só em partes: colunas personalizadas do Kanban desta parte. */
+  colunas?: string[];
+  /** Caminho do arquivo .md, relativo à raiz do workspace. */
+  caminho: string;
+}
+
+export type Visao = "teia" | "pagina" | "base" | "kanban" | "arquivos";
