@@ -1,0 +1,68 @@
+# Roadmap
+
+> M1 confirmado como etapas 1 a 3 (AD-009). Os marcos seguintes seguem a ordem de `docs/ROADMAP.md` e ainda podem mudar (AD-032). Tarefas isoladas e partes nascem por um botão de nova linha na base (AD-037); imagens do editor já usam `arquivos/<projeto>/` no M1 (AD-034).
+
+## Marcos
+
+| Marco | Entrega | Etapas de `docs/ROADMAP.md` |
+|---|---|---|
+| **M1 — Projetos em base de dados** | Abrir um workspace, criar projetos pelo painel "Criar novo", escrever páginas e organizá-las na base de dados | 1, 2, 3 |
+| M2 — Partes e Kanban | Transformar páginas em partes, cada uma com seu Kanban | 4 |
+| M3 — Teia | Ver todos os projetos e suas ligações | 5 |
+| M4 — Arquivos | Pasta de mídia por parte, nomes automáticos, importação | 6 |
+| M5 — Sincronização | Páginas no git, mídia num drive | 7 |
+
+Por que o M1 vai até a base de dados: ler e criar páginas sozinho não organiza nada; a base de dados é a primeira visualização que permite gerir um projeto.
+
+## Funcionalidades
+
+Status: `existente` (pronto e commitado), `parcial` (em andamento ou sem commit), `planejada`.
+
+### M1
+
+| Slug | Descrição | Depende de | Status |
+|---|---|---|---|
+| [abrir-workspace](../features/abrir-workspace/spec.md) | Tela inicial; escolher uma pasta como workspace e preparar a estrutura | — | parcial (sem commit) |
+| [leitura-de-paginas](../features/leitura-de-paginas/spec.md) | Encontrar as páginas, ler suas propriedades e converter arquivos soltos | abrir-workspace | parcial (sem commit) |
+| [mudancas-externas](../features/mudancas-externas/spec.md) | Refletir mudanças feitas fora do app; abrir rápido | leitura-de-paginas | planejada |
+| [criar-projeto](../features/criar-projeto/spec.md) | Botão "Criar novo" com painel de perguntas cria projeto e página primária | leitura-de-paginas | planejada |
+| [editor-de-pagina](../features/editor-de-pagina/spec.md) | Editar conteúdo em blocos e propriedades | leitura-de-paginas | planejada |
+| [base-de-dados](../features/base-de-dados/spec.md) | Grade de partes e tarefas isoladas na página primária | criar-projeto, editor-de-pagina | planejada |
+
+A navegação entre as cinco telas já existe (`src/App.tsx:11-17`), mas as telas são textos fixos (`src/views/*.tsx`).
+
+### M2 — Partes e Kanban
+
+| Slug | Descrição | Depende de | Status |
+|---|---|---|---|
+| marcar-parte-tarefa | Definir se a página é parte ou tarefa; tarefa pode virar parte (`docs/ESPECIFICACAO.md:15`, `:30`) | base-de-dados | planejada |
+| kanban-da-parte | Kanban por parte, com colunas personalizadas (`docs/ESPECIFICACAO.md:29`) e botão de nova tarefa (AD-029) [PENDENTE: Q-025] | marcar-parte-tarefa | planejada |
+| parte-aninhada | Criar parte terciária (e seguintes) a partir de um cartão (`docs/ESPECIFICACAO.md:28`) | kanban-da-parte | planejada |
+| excluir-parte | Excluir parte e decidir o destino do que está dentro (`docs/ESPECIFICACAO.md:30`) [PENDENTE: Q-024] | kanban-da-parte | planejada |
+
+### M3 — Teia
+
+| Slug | Descrição | Depende de | Status |
+|---|---|---|---|
+| visao-teia | Vista única com todos os projetos; cada nó liga só ao nó de origem (`docs/ESPECIFICACAO.md:31`, `:40`) | marcar-parte-tarefa | planejada |
+| cartao-do-no | Cartão do nó selecionado com atalhos para página e Kanban (`docs/ROADMAP.md:29`) | visao-teia | planejada |
+
+### M4 — Arquivos
+
+| Slug | Descrição | Depende de | Status |
+|---|---|---|---|
+| pasta-da-parte | Pasta criada quando a página vira parte (`docs/ESPECIFICACAO.md:78`) | marcar-parte-tarefa | planejada |
+| nomenclatura-automatica | Nome do arquivo = parte atual + nome da tarefa (`docs/ESPECIFICACAO.md:81`), com título exato no nome (AD-033) | pasta-da-parte | planejada |
+| importar-arquivos | Copiar e renomear arquivos existentes (`docs/ESPECIFICACAO.md:83`) | nomenclatura-automatica | planejada |
+
+### M5 — Sincronização
+
+| Slug | Descrição | Depende de | Status |
+|---|---|---|---|
+| sincronizacao-git | Commit e envio automáticos após alguns minutos sem edição (`docs/ESPECIFICACAO.md:89`) [PENDENTE: Q-026] | editor-de-pagina | planejada |
+| sincronizacao-midia | Mídia de `arquivos/` numa pasta sincronizada pelo cliente do drive (AD-031) | pasta-da-parte | planejada |
+
+## Sem marco definido
+
+- Página em duas partes ou dois projetos: uma ligação principal e atalhos nas demais (AD-030); marco a definir.
+- Objetivos no app (`docs/ROADMAP.md:41`). [PENDENTE: Q-023]

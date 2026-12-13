@@ -1,0 +1,81 @@
+# Completar a Etapa 1
+
+| Campo | Valor |
+|---|---|
+| Slug | `completar-a-etapa-1` |
+| Issue pai | #1 |
+| Status | em desenvolvimento |
+| Criado em | 13/12/2026 |
+| Última atualização | 13/12/2026 |
+| Pesquisa / spec | `.specs/features/abrir-workspace/spec.md`, `.specs/features/leitura-de-paginas/spec.md` |
+
+## Objetivo
+
+Deixar abertura de workspace e leitura de páginas completas conforme as specs, com todo o trabalho já feito versionado e validado pelo CI.
+
+## Problemas que esta atividade resolve
+
+- P1 — Trabalho da Etapa 1 só na pasta de trabalho, sem commit, e Rust nunca compilado (`.specs/codebase/CONCERNS.md` C-01, C-02, C-17).
+- P2 — Duas páginas com o mesmo `id` não são tratadas (AD-023; `leitura-de-paginas` RN-05).
+- P3 — Uma pasta sem permissão derruba a leitura inteira (C-07; `leitura-de-paginas` RF-05).
+- P4 — Pasta sem estrutura de workspace não pode ser preparada pelo app (AD-012; `abrir-workspace` RF-04).
+- P5 — Arquivos `.md` sem cabeçalho não podem ser convertidos em página (AD-022, AD-038; `leitura-de-paginas` RF-07).
+
+## DoD do conjunto
+
+- [ ] Os critérios de aceite de `abrir-workspace` passam.
+- [ ] Os critérios de aceite de `leitura-de-paginas` passam, exceto CA-12 (listas de valores, fora desta atividade).
+- [ ] CI verde na `main` (Rust compila e `cargo test` passa).
+- [ ] Itens de C-15 resolvidos, exceto listas de valores.
+
+## Fases
+
+| # | Fase | Sub-issue | Branch | Status | Atualizado |
+|---|---|---|---|---|---|
+| 1 | Consolidar a base atual | #2 | `feat/2-consolidar-base-atual` | em desenvolvimento | 13/12/2026 |
+| 2 | Leitura sem travar | #3 | — | não iniciada | — |
+| 3 | Preparar pasta nova | #4 | — | não iniciada | — |
+| 4 | Converter arquivos soltos | #5 | — | não iniciada | — |
+
+### Fase 1 — Consolidar a base atual
+
+- **Objetivo:** versionar o trabalho que está só na pasta de trabalho e ter o primeiro CI verde.
+- **Passos:**
+  - [x] Enviar a `main` para o remoto, com o commit original único (o "first commit" local foi desfeito antes)
+  - [x] Instalar e autenticar o `gh`
+  - [x] Criar a issue pai (#1) e as 4 sub-issues (#2 a #5)
+  - [x] Criar a branch `feat/2-consolidar-base-atual` a partir da sub-issue #2
+  - [ ] Fazer o commit na branch `feat/2-consolidar-base-atual`: diálogo de pasta, leitura do frontmatter, tela inicial, título pelo nome do arquivo, identidade do app, README, `docs/` como histórico, `.specs/` e `CLAUDE.md`
+  - [ ] Abrir o PR com `Closes #2` e corrigir o que o CI apontar
+  - [ ] Conferir no app: tela inicial, abrir pasta, contagem de páginas, trocar de workspace
+- **Pronto quando:** PR mesclado com CI verde.
+
+### Fase 2 — Leitura sem travar
+
+- **Objetivo:** nenhum arquivo ou pasta problemática impede a leitura das demais páginas.
+- **Passos:**
+  - [ ] IDs duplicados: a página mais recente recebe `id` novo gravado no arquivo, com aviso (AD-023)
+  - [ ] Pasta sem permissão vira aviso em vez de erro geral (C-07)
+  - [ ] Testes em `mod testes` para os dois casos
+- **Pronto quando:** `leitura-de-paginas` CA-06 e CA-14 passam.
+
+### Fase 3 — Preparar pasta nova
+
+- **Objetivo:** começar um workspace do zero pelo app.
+- **Passos:**
+  - [ ] Ao abrir pasta sem estrutura, perguntar e, se confirmado, criar `projetos/`, `arquivos/` e `.app/` (AD-012)
+  - [ ] Recusar não cria nada e mantém o estado anterior
+- **Pronto quando:** `abrir-workspace` CA-06, CA-07 e CA-10 passam.
+
+### Fase 4 — Converter arquivos soltos
+
+- **Objetivo:** transformar `.md` sem cabeçalho em páginas sem trabalho manual.
+- **Passos:**
+  - [ ] Listar os arquivos com problema, com o motivo
+  - [ ] Oferecer conversão: deduzir tipo e ligação pela pasta e pedir confirmação (AD-022, AD-038)
+  - [ ] Conversão só acrescenta o cabeçalho; o texto fica intacto (RN-07)
+- **Pronto quando:** `leitura-de-paginas` CA-08 e CA-13 passam.
+
+## Propostas em aberto
+
+Nenhuma.

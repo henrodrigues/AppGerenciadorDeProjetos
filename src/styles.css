@@ -24,6 +24,12 @@ body { margin: 0; }
 }
 .marca { color: var(--primaria); font-weight: 700; }
 .topo-info { margin-left: auto; color: var(--texto-suave); }
+.topo-erro { color: var(--primaria); }
+.botao {
+  padding: 5px 10px; border: 1px solid var(--borda); border-radius: 6px;
+  background: #2a2a2a; color: var(--texto); font: inherit; font-size: 12px; cursor: pointer;
+}
+.botao:hover { background: #333; }
 
 .corpo { flex: 1; display: flex; min-height: 0; }
 .lateral {
@@ -40,3 +46,18 @@ body { margin: 0; }
 .conteudo { flex: 1; min-width: 0; overflow: auto; padding: 32px; }
 .vazio h1 { margin: 0 0 8px; font-size: 28px; }
 .vazio p { margin: 0; color: var(--texto-suave); line-height: 1.6; max-width: 560px; }
+
+/* Tela inicial (AD-027) */
+.inicio {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+}
+.inicio h1 { margin: 0; font-size: 32px; color: var(--primaria); }
+.inicio-sub { margin: 0 0 8px; color: var(--texto-suave); }
+.inicio-ultimo {
+  width: 360px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; text-align: left;
+  border: 1px solid var(--borda); border-radius: 8px; background: var(--painel); color: var(--texto);
+  font: inherit; cursor: pointer;
+}
+.inicio-ultimo:hover { background: #2a2a2a; }
+.inicio-rotulo { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--texto-suave); }
+.inicio-caminho { font-size: 12px; color: var(--texto-suave); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

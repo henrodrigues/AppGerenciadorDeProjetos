@@ -16,12 +16,24 @@ export interface Pagina {
   status?: string;
   prazo?: string;
   prioridade?: string;
-  criado: string;
+  criado?: string;
   tags: string[];
   /** Só em partes: colunas personalizadas do Kanban desta parte. */
   colunas?: string[];
   /** Caminho do arquivo .md, relativo à raiz do workspace. */
   caminho: string;
+}
+
+/** Arquivo .md que não pôde ser lido como página, e o motivo. */
+export interface Aviso {
+  caminho: string;
+  mensagem: string;
+}
+
+/** Resultado do comando `ler_workspace` (ver src-tauri/src/workspace.rs). */
+export interface Workspace {
+  paginas: Pagina[];
+  avisos: Aviso[];
 }
 
 export type Visao = "teia" | "pagina" | "base" | "kanban" | "arquivos";
