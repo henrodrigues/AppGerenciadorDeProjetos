@@ -54,11 +54,9 @@ Nenhuma pergunta bloqueante em aberto. Q-037 (importante) segue com a recomenda�
 
 ## Pendências
 
-- Commitar as mudanças da Etapa 1 e de 2026-12-12, hoje só na pasta de trabalho (`codebase/CONCERNS.md` C-01, C-17). Fase 1 da atividade "Completar a Etapa 1" (`.specs/contexto/DIARIO.md`).
-- Rodar `cargo test` sobre essas mudanças (C-02).
 - Completar a Etapa 1 conforme as decisões (C-15): fases 2 a 4 da atividade "Completar a Etapa 1". Listas de valores ficam para a atividade do editor e da base de dados.
 
-Feito em 2026-12-12 (sem commit): tela inicial (AD-027), título pelo nome do arquivo (AD-025, AD-033), autoria e identificador (AD-019), README e `docs/` como histórico (AD-017), linha solta do README removida.
+Feito em 2026-12-12 e versionado no PR #6 (13/12/2026), com CI verde: tela inicial (AD-027), título pelo nome do arquivo (AD-025, AD-033), autoria e identificador (AD-019), README e `docs/` como histórico (AD-017), linha solta do README removida.
 
 ## Ideias adiadas
 

@@ -45,9 +45,9 @@ Deixar abertura de workspace e leitura de páginas completas conforme as specs, 
   - [x] Instalar e autenticar o `gh`
   - [x] Criar a issue pai (#1) e as 4 sub-issues (#2 a #5)
   - [x] Criar a branch `feat/2-consolidar-base-atual` a partir da sub-issue #2
-  - [ ] Fazer o commit na branch `feat/2-consolidar-base-atual`: diálogo de pasta, leitura do frontmatter, tela inicial, título pelo nome do arquivo, identidade do app, README, `docs/` como histórico, `.specs/` e `CLAUDE.md`
-  - [ ] Abrir o PR com `Closes #2` e corrigir o que o CI apontar
-  - [ ] Conferir no app: tela inicial, abrir pasta, contagem de páginas, trocar de workspace
+  - [x] Fazer o commit na branch `feat/2-consolidar-base-atual` (`da7be16`): diálogo de pasta, leitura do frontmatter, tela inicial, título pelo nome do arquivo, identidade do app, README, `docs/` como histórico, `.specs/` e `CLAUDE.md`
+  - [x] Abrir o PR com `Closes #2` (PR #6); CI verde na primeira tentativa, 6 de 6 testes
+  - [x] Conferir no app (instalador do CI + `Downloads/teia-exemplo`): tela inicial, abrir pasta, contagem de páginas, trocar de workspace — tudo certo (13/12/2026)
 - **Pronto quando:** PR mesclado com CI verde.
 
 ### Fase 2 — Leitura sem travar

@@ -13,7 +13,7 @@ Apenas testes de unidade em Rust, no módulo `testes` de `src-tauri/src/workspac
 | `erros_viram_mensagem` | sem cabeçalho, `tipo` inválido, parte sem `projeto` |
 | `le_workspace` | percorre pastas, ignora ocultos e não-`.md`, gera aviso |
 
-No commit `8381581` havia 3 testes; os 6 acima estão na pasta de trabalho, ainda sem commit.
+No commit `8381581` havia 3 testes; os 6 acima entraram no PR #6.
 
 ## Como rodar
 
@@ -26,7 +26,7 @@ cd src-tauri && cargo test
 ## Situação atual
 
 - `npm run build` passou em 2026-12-12 com as mudanças da Etapa 1.
-- **`cargo test` ainda não rodou sobre essas mudanças**: a máquina de desenvolvimento não tem Rust instalado (`cargo: command not found`). A primeira verificação será o CI depois do push.
+- `cargo test` rodou pela primeira vez no CI do PR #6 (13/12/2026): 6 de 6 testes passaram, sem avisos de compilação. A máquina de desenvolvimento não tem Rust; os testes rodam só no CI.
 
 ## Sem cobertura
 
