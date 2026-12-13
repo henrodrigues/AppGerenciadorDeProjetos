@@ -1,0 +1,23 @@
+# Decisões por atividade
+
+Somente decisões **vigentes**. Uma decisão nova sobre o mesmo tema substitui a anterior; o histórico fica no git.
+Decisões sobre como o app funciona ficam em `.specs/project/STATE.md` (AD-NNN).
+
+<!-- Modelo de seção (copie para cada atividade):
+
+## Completar a Etapa 1
+Issue #3 · plano: [planos/completar-a-etapa-1.md](planos/completar-a-etapa-1.md) · última atualização: 13/12/2026
+
+- **Ordem das fases:** primeiro commitar o que já existe, depois IDs duplicados, depois conversão de arquivos _(13/12/2026 · Planejamento)_
+- **Testes:** cada regra nova ganha teste em `mod testes` antes do PR _(13/12/2026 · Fase 2)_
+
+-->
+
+## Completar a Etapa 1
+Issue #1 · plano: [planos/completar-a-etapa-1.md](planos/completar-a-etapa-1.md) · última atualização: 13/12/2026
+
+- **Escopo e fases:** 4 fases — consolidar a base atual, leitura sem travar, preparar pasta nova, converter arquivos soltos _(13/12/2026 · Planejamento)_
+- **Listas de valores:** ficam fora desta atividade; entram na atividade do editor e da base de dados, junto com a decisão de como guardá-las em `.app/` _(13/12/2026 · Planejamento)_
+- **Próxima atividade:** mudanças externas (vigia de arquivos e desempenho) vem depois desta _(13/12/2026 · Planejamento)_
+- **Commits:** só com pedido explícito do responsável _(13/12/2026 · Fase 1)_
+- **Histórico inicial:** o "first commit" local foi desfeito antes do primeiro push; a `main` começa só com o commit original `8381581` _(13/12/2026 · Fase 1)_

@@ -1,5 +1,7 @@
 # Especificação — Teia
 
+> **Histórico.** A especificação oficial agora fica em [`.specs/`](../.specs/) (decisão AD-017, 2026-12-12). Este arquivo é mantido como registro da versão original e não é mais atualizado.
+
 Cópia em Markdown da especificação. A versão viva fica no [documento no Claude](https://claude.ai/artifact/Ctg1P13XagcxBKCAGsb8FY).
 
 ## Visão geral

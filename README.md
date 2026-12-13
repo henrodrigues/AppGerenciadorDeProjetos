@@ -2,9 +2,9 @@
 
 App de desktop pessoal para gerir projetos como partes interligadas: **teia**, **base de dados**, **Kanban por parte** e **biblioteca de arquivos**. Abre uma pasta como workspace, igual ao VS Code, e as páginas são arquivos Markdown que continuam editáveis fora do app.
 
-- Especificação: [docs/ESPECIFICACAO.md](docs/ESPECIFICACAO.md) (versão viva: [documento no Claude](https://claude.ai/artifact/Ctg1P13XagcxBKCAGsb8FY))
-- Telas de referência: [canvas de design](https://claude.ai/artifact/P7EgzrqQmYy88cyaRUmZfu)
-- Etapas de construção: [docs/ROADMAP.md](docs/ROADMAP.md)
+- Especificação oficial: pasta [`.specs/`](.specs/) — visão em [PROJECT.md](.specs/project/PROJECT.md), marcos em [ROADMAP.md](.specs/project/ROADMAP.md), decisões em [STATE.md](.specs/project/STATE.md) e perguntas em aberto em [PERGUNTAS.md](.specs/PERGUNTAS.md)
+- Fluxo de trabalho: [.specs/FLUXO_DE_TRABALHO.md](.specs/FLUXO_DE_TRABALHO.md) — issues, branches e o contexto que a IA mantém em [.specs/contexto/](.specs/contexto/)
+- Histórico: [docs/ESPECIFICACAO.md](docs/ESPECIFICACAO.md) e [docs/ROADMAP.md](docs/ROADMAP.md), a especificação original
 
 ## Tecnologia
 
@@ -28,7 +28,9 @@ src/                 interface (React)
   types.ts           modelo de dados das páginas
 src-tauri/           núcleo em Rust
   src/workspace.rs   leitura das páginas do workspace (com testes)
-docs/                especificação e roadmap
+.specs/              especificação oficial (spec-driven) e fluxo de trabalho
+CLAUDE.md            instruções para a IA
+docs/                especificação original (histórico)
 ```
 
 ## Testes
