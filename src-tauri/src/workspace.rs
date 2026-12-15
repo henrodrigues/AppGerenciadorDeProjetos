@@ -3,7 +3,9 @@
 //! Etapa 1 da especificação. O índice SQLite e o vigia de arquivos entram depois.
 
 use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
 use std::path::Path;
+use std::time::SystemTime;
 use walkdir::WalkDir;
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq)]
@@ -57,11 +59,21 @@ pub struct Pagina {
     pub caminho: String,
 }
 
-/// Arquivo `.md` que não pôde ser lido como página, e o motivo.
+/// Gravidade de um aviso: `problema` (o arquivo ficou de fora ou precisa de atenção)
+/// ou `corrigido` (o app consertou sozinho e só está informando).
+#[derive(Debug, Clone, Copy, Serialize, PartialEq)]
+#[serde(rename_all = "lowercase")]
+pub enum TipoAviso {
+    Problema,
+    Corrigido,
+}
+
+/// Arquivo ou pasta que exigiu atenção durante a leitura, e o motivo.
 #[derive(Debug, Serialize, PartialEq)]
 pub struct Aviso {
     pub caminho: String,
     pub mensagem: String,
+    pub tipo: TipoAviso,
 }
 
 #[derive(Debug, Serialize, PartialEq, Default)]
@@ -71,8 +83,18 @@ pub struct Workspace {
 }
 
 /// Lê todas as páginas `.md` em `<raiz>/projetos`, ignorando pastas e arquivos ocultos.
-/// Um arquivo com problema vira aviso e não impede a leitura dos demais.
+/// Arquivo ou pasta com problema vira aviso e não impede a leitura dos demais (RF-05).
+/// IDs repetidos são corrigidos no disco (AD-023).
 pub fn ler_workspace(raiz: &Path) -> Result<Workspace, String> {
+    ler_workspace_com(raiz, data_de_criacao)
+}
+
+/// Igual a `ler_workspace`, mas recebe a função que diz quando cada arquivo foi criado
+/// (permite testar a escolha da cópia mais recente).
+pub fn ler_workspace_com(
+    raiz: &Path,
+    data_de: impl Fn(&Path) -> Option<SystemTime>,
+) -> Result<Workspace, String> {
     let projetos = raiz.join("projetos");
     if !projetos.is_dir() {
         return Err(format!("Pasta não encontrada: {}", projetos.display()));
@@ -82,27 +104,140 @@ pub fn ler_workspace(raiz: &Path) -> Result<Workspace, String> {
         .into_iter()
         .filter_entry(|e| !e.file_name().to_string_lossy().starts_with('.'));
     for entrada in entradas {
-        let entrada = entrada.map_err(|e| e.to_string())?;
+        let entrada = match entrada {
+            Ok(e) => e,
+            Err(erro) => {
+                // C-07: uma pasta ilegível não derruba a leitura inteira.
+                let caminho = erro.path().map(|p| relativo(raiz, p)).unwrap_or_default();
+                ws.avisos.push(Aviso {
+                    caminho,
+                    mensagem: format!("não foi possível ler a pasta: {erro}"),
+                    tipo: TipoAviso::Problema,
+                });
+                continue;
+            }
+        };
         let caminho = entrada.path();
         if !entrada.file_type().is_file() || caminho.extension().and_then(|x| x.to_str()) != Some("md") {
             continue;
         }
-        let relativo = caminho
-            .strip_prefix(raiz)
-            .unwrap_or(caminho)
-            .to_string_lossy()
-            .replace('\\', "/");
+        let rel = relativo(raiz, caminho);
         let resultado = std::fs::read_to_string(caminho)
             .map_err(|e| format!("não foi possível ler: {e}"))
-            .and_then(|texto| interpretar_pagina(&relativo, &texto));
+            .and_then(|texto| interpretar_pagina(&rel, &texto));
         match resultado {
             Ok(pagina) => ws.paginas.push(pagina),
-            Err(mensagem) => ws.avisos.push(Aviso { caminho: relativo, mensagem }),
+            Err(mensagem) => ws.avisos.push(Aviso { caminho: rel, mensagem, tipo: TipoAviso::Problema }),
         }
     }
+    resolver_ids_repetidos(raiz, &mut ws, data_de);
     ws.paginas.sort_by(|a, b| a.caminho.cmp(&b.caminho));
     ws.avisos.sort_by(|a, b| a.caminho.cmp(&b.caminho));
     Ok(ws)
+}
+
+fn relativo(raiz: &Path, caminho: &Path) -> String {
+    caminho.strip_prefix(raiz).unwrap_or(caminho).to_string_lossy().replace('\\', "/")
+}
+
+/// Data usada para saber qual cópia é a mais recente. No Windows, copiar um arquivo
+/// preserva a data de modificação, mas não a de criação; por isso a criação vem primeiro.
+fn data_de_criacao(caminho: &Path) -> Option<SystemTime> {
+    let meta = std::fs::metadata(caminho).ok()?;
+    meta.created().or_else(|_| meta.modified()).ok()
+}
+
+/// Regra de IDs repetidos (AD-023): a página mais antiga mantém o `id`; cada cópia mais
+/// recente recebe um `id` novo, gravado no arquivo, e gera um aviso. Se não for possível
+/// gravar, a cópia fica de fora e o aviso vira problema.
+/// Regra isolada aqui de propósito: as decisões podem mudar nos testes (AD-032).
+fn resolver_ids_repetidos(
+    raiz: &Path,
+    ws: &mut Workspace,
+    data_de: impl Fn(&Path) -> Option<SystemTime>,
+) {
+    let mut grupos: HashMap<String, Vec<usize>> = HashMap::new();
+    for (i, p) in ws.paginas.iter().enumerate() {
+        grupos.entry(p.id.clone()).or_default().push(i);
+    }
+    let mut repetidos: Vec<Vec<usize>> = grupos.into_values().filter(|v| v.len() > 1).collect();
+    repetidos.sort(); // ordem estável dos avisos
+    let mut fora = Vec::new();
+    for mut grupo in repetidos {
+        grupo.sort_by(|&a, &b| {
+            let (pa, pb) = (&ws.paginas[a], &ws.paginas[b]);
+            data_de(&raiz.join(&pa.caminho))
+                .cmp(&data_de(&raiz.join(&pb.caminho)))
+                .then_with(|| pa.caminho.cmp(&pb.caminho))
+        });
+        let original = ws.paginas[grupo[0]].caminho.clone();
+        for &i in &grupo[1..] {
+            let novo = ulid::Ulid::new().to_string();
+            let caminho = ws.paginas[i].caminho.clone();
+            match gravar_novo_id(&raiz.join(&caminho), &novo) {
+                Ok(()) => {
+                    let pagina = &mut ws.paginas[i];
+                    let antigo = std::mem::replace(&mut pagina.id, novo.clone());
+                    if pagina.tipo == TipoPagina::Primaria && pagina.projeto == antigo {
+                        pagina.projeto = novo.clone();
+                    }
+                    ws.avisos.push(Aviso {
+                        caminho,
+                        mensagem: format!("id {antigo} repetido em {original}; recebeu o id novo {novo}"),
+                        tipo: TipoAviso::Corrigido,
+                    });
+                }
+                Err(erro) => {
+                    fora.push(i);
+                    ws.avisos.push(Aviso {
+                        caminho,
+                        mensagem: format!("id repetido em {original}; não foi possível gravar um id novo: {erro}"),
+                        tipo: TipoAviso::Problema,
+                    });
+                }
+            }
+        }
+    }
+    fora.sort_unstable();
+    for i in fora.into_iter().rev() {
+        ws.paginas.remove(i);
+    }
+}
+
+fn gravar_novo_id(caminho: &Path, novo: &str) -> Result<(), String> {
+    let texto = std::fs::read_to_string(caminho).map_err(|e| e.to_string())?;
+    let novo_texto = trocar_id(&texto, novo).ok_or("linha `id:` não encontrada no cabeçalho")?;
+    std::fs::write(caminho, novo_texto).map_err(|e| e.to_string())
+}
+
+/// Troca só o valor de `id:` no cabeçalho. Todo o resto do arquivo fica byte a byte igual
+/// (BOM, quebras de linha, comentário na mesma linha, demais campos e corpo) — AD-013.
+pub fn trocar_id(texto: &str, novo: &str) -> Option<String> {
+    let (bom, corpo) = match texto.strip_prefix('\u{feff}') {
+        Some(resto) => ("\u{feff}", resto),
+        None => ("", texto),
+    };
+    let mut pos = 0;
+    for (n, linha) in corpo.split_inclusive('\n').enumerate() {
+        let conteudo = linha.trim_end_matches(['\r', '\n']);
+        if n == 0 {
+            if conteudo.trim_end() != "---" {
+                return None;
+            }
+        } else if conteudo.trim_end() == "---" {
+            return None;
+        } else if let Some(valor) = conteudo.strip_prefix("id:") {
+            let comentario = valor.find(" #").map(|k| &valor[k..]).unwrap_or("");
+            let fim_de_linha = &linha[conteudo.len()..];
+            return Some(format!(
+                "{bom}{}id: {novo}{comentario}{fim_de_linha}{}",
+                &corpo[..pos],
+                &corpo[pos + linha.len()..]
+            ));
+        }
+        pos += linha.len();
+    }
+    None
 }
 
 /// Monta a `Pagina` a partir do texto do arquivo.
@@ -235,5 +370,93 @@ mod testes {
         assert_eq!(ws.paginas[0].titulo, "video");
         assert_eq!(ws.avisos.len(), 1);
         assert_eq!(ws.avisos[0].caminho, "projetos/video/partes/montagem.md");
+    }
+
+    fn pasta_temporaria(nome: &str) -> std::path::PathBuf {
+        let raiz = std::env::temp_dir().join(format!("teia-teste-{nome}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&raiz);
+        raiz
+    }
+
+    fn em_segundos(s: u64) -> Option<SystemTime> {
+        Some(SystemTime::UNIX_EPOCH + std::time::Duration::from_secs(s))
+    }
+
+    #[test]
+    fn troca_so_o_id() {
+        let t = "\u{feff}---\r\nid: 01VELHO # fixo\r\ntipo: tarefa\r\n---\r\n# Corpo\r\nid: não mexer\r\n";
+        assert_eq!(
+            trocar_id(t, "01NOVO").as_deref(),
+            Some("\u{feff}---\r\nid: 01NOVO # fixo\r\ntipo: tarefa\r\n---\r\n# Corpo\r\nid: não mexer\r\n")
+        );
+        assert_eq!(trocar_id("# sem cabeçalho\n", "X"), None);
+        assert_eq!(trocar_id("---\ntipo: parte\n---\nid: no corpo\n", "X"), None);
+    }
+
+    #[test]
+    fn id_repetido_recebe_id_novo_na_copia_mais_recente() {
+        let raiz = pasta_temporaria("ids");
+        let pasta = raiz.join("projetos/video/tarefas");
+        std::fs::create_dir_all(&pasta).unwrap();
+        let texto = "---\nid: 01REPETIDO\ntipo: tarefa\nprojeto: 01P\n---\nTexto.\n";
+        std::fs::write(pasta.join("original.md"), texto).unwrap();
+        std::fs::write(pasta.join("copia.md"), texto).unwrap();
+
+        let ws = ler_workspace_com(&raiz, |p| em_segundos(if p.ends_with("copia.md") { 2 } else { 1 })).unwrap();
+        let texto_original = std::fs::read_to_string(pasta.join("original.md")).unwrap();
+        let texto_copia = std::fs::read_to_string(pasta.join("copia.md")).unwrap();
+        std::fs::remove_dir_all(&raiz).unwrap();
+
+        assert_eq!(ws.paginas.len(), 2);
+        let original = ws.paginas.iter().find(|p| p.caminho.ends_with("original.md")).unwrap();
+        let copia = ws.paginas.iter().find(|p| p.caminho.ends_with("copia.md")).unwrap();
+        assert_eq!(original.id, "01REPETIDO");
+        assert_ne!(copia.id, "01REPETIDO");
+        assert_eq!(texto_original, texto);
+        assert_eq!(texto_copia, texto.replace("01REPETIDO", &copia.id));
+        assert_eq!(ws.avisos.len(), 1);
+        assert_eq!(ws.avisos[0].tipo, TipoAviso::Corrigido);
+        assert!(ws.avisos[0].caminho.ends_with("copia.md"));
+    }
+
+    #[test]
+    fn primaria_copiada_vira_projeto_novo() {
+        let raiz = pasta_temporaria("primaria");
+        for p in ["projetos/A", "projetos/B"] {
+            std::fs::create_dir_all(raiz.join(p)).unwrap();
+            std::fs::write(raiz.join(p).join("_projeto.md"), "---\nid: 01PRIM\ntipo: primaria\n---\n").unwrap();
+        }
+        let ws = ler_workspace_com(&raiz, |p| em_segundos(if p.starts_with(raiz.join("projetos/B")) { 2 } else { 1 })).unwrap();
+        std::fs::remove_dir_all(&raiz).unwrap();
+
+        let b = ws.paginas.iter().find(|p| p.titulo == "B").unwrap();
+        assert_ne!(b.id, "01PRIM");
+        assert_eq!(b.projeto, b.id);
+        assert_eq!(ws.paginas.iter().find(|p| p.titulo == "A").unwrap().id, "01PRIM");
+    }
+
+    /// C-07: no Windows, nega a listagem de uma pasta e confere que o resto é lido.
+    #[cfg(windows)]
+    #[test]
+    fn pasta_sem_permissao_vira_aviso() {
+        use std::process::Command;
+        let raiz = pasta_temporaria("permissao");
+        let bloqueada = raiz.join("projetos").join("bloqueado");
+        std::fs::create_dir_all(&bloqueada).unwrap();
+        std::fs::write(raiz.join("projetos").join("ok.md"), "---\nid: 01A\ntipo: primaria\n---\n").unwrap();
+        std::fs::write(bloqueada.join("x.md"), "---\nid: 01B\ntipo: primaria\n---\n").unwrap();
+        // *S-1-1-0 = "Todos", independente do idioma do Windows.
+        let negar = Command::new("icacls").arg(&bloqueada).args(["/deny", "*S-1-1-0:(RD)"]).status();
+        if !matches!(negar, Ok(s) if s.success()) {
+            std::fs::remove_dir_all(&raiz).unwrap();
+            return; // ambiente sem icacls: nada a testar
+        }
+        let ws = ler_workspace(&raiz);
+        let _ = Command::new("icacls").arg(&bloqueada).args(["/remove:d", "*S-1-1-0"]).status();
+        std::fs::remove_dir_all(&raiz).unwrap();
+
+        let ws = ws.unwrap();
+        assert_eq!(ws.paginas.len(), 1);
+        assert!(ws.avisos.iter().any(|a| a.tipo == TipoAviso::Problema && a.caminho.ends_with("bloqueado")));
     }
 }

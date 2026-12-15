@@ -25,6 +25,7 @@ body { margin: 0; }
 .marca { color: var(--primaria); font-weight: 700; }
 .topo-info { margin-left: auto; color: var(--texto-suave); }
 .topo-erro { color: var(--primaria); }
+.topo-corrigido { color: #d9a441; }
 .botao {
   padding: 5px 10px; border: 1px solid var(--borda); border-radius: 6px;
   background: #2a2a2a; color: var(--texto); font: inherit; font-size: 12px; cursor: pointer;

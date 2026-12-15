@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";
-import type { Visao, Workspace } from "./types";
+import type { Aviso, TipoAviso, Visao, Workspace } from "./types";
 import Teia from "./views/Teia";
 import Pagina from "./views/Pagina";
 import BaseDados from "./views/BaseDados";
@@ -18,6 +18,21 @@ const NAV: { id: Visao; rotulo: string }[] = [
 ];
 
 const CHAVE_ULTIMO = "teia.ultimoWorkspace";
+
+const ROTULO_AVISO: Record<TipoAviso, string> = { problema: "com problema", corrigido: "corrigido" };
+
+function ResumoAvisos({ avisos, tipo }: { avisos: Aviso[]; tipo: TipoAviso }) {
+  const lista = avisos.filter((a) => a.tipo === tipo);
+  if (lista.length === 0) return null;
+  return (
+    <span
+      className={tipo === "problema" ? "topo-erro" : "topo-corrigido"}
+      title={lista.map((a) => `${a.caminho}: ${a.mensagem}`).join("\n")}
+    >
+      {" "}· {lista.length} {ROTULO_AVISO[tipo]}
+    </span>
+  );
+}
 
 export default function App() {
   const [visao, setVisao] = useState<Visao>("teia");
@@ -53,14 +68,8 @@ export default function App() {
         ) : aberto ? (
           <span className="topo-info" title={aberto.raiz}>
             {nome} · {aberto.paginas.length} páginas
-            {aberto.avisos.length > 0 && (
-              <span
-                className="topo-erro"
-                title={aberto.avisos.map((a) => `${a.caminho}: ${a.mensagem}`).join("\n")}
-              >
-                {" "}· {aberto.avisos.length} com problema
-              </span>
-            )}
+            <ResumoAvisos avisos={aberto.avisos} tipo="problema" />
+            <ResumoAvisos avisos={aberto.avisos} tipo="corrigido" />
           </span>
         ) : (
           <span className="topo-info">Nenhum workspace aberto</span>
