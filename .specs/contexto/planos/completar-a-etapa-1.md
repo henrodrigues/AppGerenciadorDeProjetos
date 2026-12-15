@@ -33,8 +33,8 @@ Deixar abertura de workspace e leitura de páginas completas conforme as specs, 
 | # | Fase | Sub-issue | Branch | Status | Atualizado |
 |---|---|---|---|---|---|
 | 1 | Consolidar a base atual | #2 | `feat/2-consolidar-base-atual` (PR #6, mesclado em `3b70bd8`) | concluída | 13/12/2026 |
-| 2 | Leitura sem travar | #3 | `feat/3-leitura-sem-travar` | em desenvolvimento | 14/12/2026 |
-| 3 | Preparar pasta nova | #4 | — | não iniciada | — |
+| 2 | Leitura sem travar | #3 | `feat/3-leitura-sem-travar` (PR #7, merge squash) | concluída | 14/12/2026 |
+| 3 | Preparar pasta nova | #4 | — | próxima | — |
 | 4 | Converter arquivos soltos | #5 | — | não iniciada | — |
 
 ### Fase 1 — Consolidar a base atual
@@ -58,7 +58,8 @@ Deixar abertura de workspace e leitura de páginas completas conforme as specs, 
   - [x] Pasta sem permissão vira aviso `problema` em vez de erro geral (C-07)
   - [x] Testes: `troca_so_o_id`, `id_repetido_recebe_id_novo_na_copia_mais_recente`, `primaria_copiada_vira_projeto_novo`, `pasta_sem_permissao_vira_aviso`
   - [x] Interface separa "com problema" de "corrigido" no topo
-  - [ ] CI verde (Rust só compila no CI)
+  - [x] CI verde no PR #7 na primeira tentativa, 10 de 10 testes
+  - [x] Conferir no app (instalador do CI + `Downloads/teia-exemplo`): cópia de tarefa com `id` repetido virou "1 corrigido" e só a linha `id:` da cópia mudou (14/12/2026)
 - **Pronto quando:** `leitura-de-paginas` CA-06 e CA-14 passam.
 
 ### Fase 3 — Preparar pasta nova
