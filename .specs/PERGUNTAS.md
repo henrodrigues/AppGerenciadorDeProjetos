@@ -5,7 +5,7 @@ Criado em 2026-12-12 pelo spec-writer. Ordenado por prioridade. Quando uma pergu
 | Prioridade | Em aberto | Respondidas |
 |---|---|---|
 | Bloqueante | — | Q-001 a Q-008, Q-030 a Q-034 |
-| Importante | Q-037 | Q-009 a Q-021, Q-035, Q-036 |
+| Importante | Q-037, Q-038 | Q-009 a Q-021, Q-035, Q-036 |
 | Pode esperar | Q-023, Q-024, Q-025, Q-026, Q-028, Q-029 | Q-022, Q-027 |
 
 Rodada 2 (2026-12-12): Q-030 a Q-036 surgiram das respostas da rodada 1. As decisões podem mudar durante os testes (AD-032).
@@ -475,6 +475,22 @@ Rodada 2 (2026-12-12): Q-030 a Q-036 surgiram das respostas da rodada 1. As deci
   2. **Perguntar a cada vez** — parte ou tarefa
 - **Recomendação:** Sempre tarefa — a especificação já prevê que tarefa vira parte a qualquer momento (`docs/ESPECIFICACAO.md:30`).
 - **Se não respondida:** CA-07 da base fica sem o tipo esperado.
+
+---
+
+## Q-038 — Pasta de projeto copiada inteira
+
+- **Prioridade:** importante
+- **Rótulo:** Cópia projeto
+- **Afeta:** features/leitura-de-paginas/spec.md › RN-05; codebase/CONCERNS.md › C-19
+- **Contexto:** AD-023 dá `id` novo à cópia mais recente de cada página repetida. Se o usuário copiar a pasta de um projeto inteiro, a primária da cópia ganha `id` novo, mas as partes e tarefas da cópia também ganham `id` novo e continuam com `pai` e `projeto` apontando para a primária **original**. Resultado: as linhas da cópia aparecem na base de dados do projeto original.
+- **Pergunta:** Quando uma pasta de projeto inteira é copiada, o que o app deve fazer com as ligações das páginas copiadas?
+- **Opções:**
+  1. **Religar à nova primária** — páginas da pasta copiada passam a apontar para os `id` novos da própria cópia; vira um projeto independente
+  2. **Manter como está e avisar** — as ligações continuam no original; você ajusta à mão
+  3. **Tratar a pasta copiada como problema** — nada é alterado até você decidir
+- **Recomendação:** Religar à nova primária — é o que se espera ao duplicar um projeto.
+- **Se não respondida:** segue a opção 2 (comportamento atual), com aviso por arquivo.
 
 ---
 

@@ -24,10 +24,14 @@ export interface Pagina {
   caminho: string;
 }
 
-/** Arquivo .md que não pôde ser lido como página, e o motivo. */
+/** "problema": ficou de fora ou precisa de atenção; "corrigido": o app consertou sozinho. */
+export type TipoAviso = "problema" | "corrigido";
+
+/** Arquivo ou pasta que exigiu atenção durante a leitura, e o motivo. */
 export interface Aviso {
   caminho: string;
   mensagem: string;
+  tipo: TipoAviso;
 }
 
 /** Resultado do comando `ler_workspace` (ver src-tauri/src/workspace.rs). */

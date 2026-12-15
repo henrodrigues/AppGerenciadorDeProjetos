@@ -6,7 +6,7 @@
 | Issue pai | #1 |
 | Status | em desenvolvimento |
 | Criado em | 13/12/2026 |
-| Última atualização | 13/12/2026 |
+| Última atualização | 14/12/2026 |
 | Pesquisa / spec | `.specs/features/abrir-workspace/spec.md`, `.specs/features/leitura-de-paginas/spec.md` |
 
 ## Objetivo
@@ -32,9 +32,9 @@ Deixar abertura de workspace e leitura de páginas completas conforme as specs, 
 
 | # | Fase | Sub-issue | Branch | Status | Atualizado |
 |---|---|---|---|---|---|
-| 1 | Consolidar a base atual | #2 | `feat/2-consolidar-base-atual` | em desenvolvimento | 13/12/2026 |
-| 2 | Leitura sem travar | #3 | — | não iniciada | — |
-| 3 | Preparar pasta nova | #4 | — | não iniciada | — |
+| 1 | Consolidar a base atual | #2 | `feat/2-consolidar-base-atual` (PR #6, mesclado em `3b70bd8`) | concluída | 13/12/2026 |
+| 2 | Leitura sem travar | #3 | `feat/3-leitura-sem-travar` (PR #7, merge squash) | concluída | 14/12/2026 |
+| 3 | Preparar pasta nova | #4 | — | próxima | — |
 | 4 | Converter arquivos soltos | #5 | — | não iniciada | — |
 
 ### Fase 1 — Consolidar a base atual
@@ -54,9 +54,12 @@ Deixar abertura de workspace e leitura de páginas completas conforme as specs, 
 
 - **Objetivo:** nenhum arquivo ou pasta problemática impede a leitura das demais páginas.
 - **Passos:**
-  - [ ] IDs duplicados: a página mais recente recebe `id` novo gravado no arquivo, com aviso (AD-023)
-  - [ ] Pasta sem permissão vira aviso em vez de erro geral (C-07)
-  - [ ] Testes em `mod testes` para os dois casos
+  - [x] IDs duplicados: a página mais recente (data de criação do arquivo) recebe `id` novo gravado no arquivo, com aviso `corrigido` (AD-023)
+  - [x] Pasta sem permissão vira aviso `problema` em vez de erro geral (C-07)
+  - [x] Testes: `troca_so_o_id`, `id_repetido_recebe_id_novo_na_copia_mais_recente`, `primaria_copiada_vira_projeto_novo`, `pasta_sem_permissao_vira_aviso`
+  - [x] Interface separa "com problema" de "corrigido" no topo
+  - [x] CI verde no PR #7 na primeira tentativa, 10 de 10 testes
+  - [x] Conferir no app (instalador do CI + `Downloads/teia-exemplo`): cópia de tarefa com `id` repetido virou "1 corrigido" e só a linha `id:` da cópia mudou (14/12/2026)
 - **Pronto quando:** `leitura-de-paginas` CA-06 e CA-14 passam.
 
 ### Fase 3 — Preparar pasta nova
@@ -78,4 +81,4 @@ Deixar abertura de workspace e leitura de páginas completas conforme as specs, 
 
 ## Propostas em aberto
 
-Nenhuma.
+- Pasta de projeto copiada inteira: religar as páginas da cópia à nova primária (Q-038, recomendação ainda não aceita).

@@ -22,7 +22,7 @@ Usuário único. Indiretamente, qualquer ferramenta externa que edite os mesmos 
 - RN-02 — `tipo` só aceita `primaria`, `parte` ou `tarefa` (`docs/ESPECIFICACAO.md:51`); outro valor torna o arquivo uma página com problema.
 - RN-03 — Toda página que não é primária precisa de `projeto` (`docs/ESPECIFICACAO.md:53`).
 - RN-04 — `status` e `prioridade` usam as listas de valores do workspace (AD-010). Valor fora da lista, vindo de fora do app, é aceito e incluído na lista (AD-039). Datas (`prazo`, `criado`) no formato AAAA-MM-DD (`docs/ESPECIFICACAO.md:56-58`).
-- RN-05 — Se duas páginas tiverem o mesmo `id`, a mais recente recebe um `id` novo, gravado no arquivo, e o usuário é avisado (AD-023).
+- RN-05 — Se duas páginas tiverem o mesmo `id`, a mais recente recebe um `id` novo, gravado no arquivo, e o usuário é avisado (AD-023). Ligações de uma pasta de projeto copiada inteira: [PENDENTE: Q-038].
 - RN-06 — Propriedades que o app não conhece não tornam a página inválida e são preservadas (AD-013).
 - RN-07 — Converter um arquivo só acrescenta o cabeçalho; o texto existente fica intacto (AD-013).
 
