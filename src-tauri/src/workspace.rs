@@ -82,6 +82,39 @@ pub struct Workspace {
     pub avisos: Vec<Aviso>,
 }
 
+/// Pastas que formam a estrutura de um workspace (AD-006).
+pub const PASTAS_DO_WORKSPACE: [&str; 3] = ["projetos", "arquivos", ".app"];
+
+/// Situação de uma pasta escolhida para abrir como workspace.
+#[derive(Debug, Clone, Copy, Serialize, PartialEq)]
+#[serde(rename_all = "snake_case")]
+pub enum EstadoPasta {
+    /// Já tem `projetos/`: pode ser lida.
+    Workspace,
+    /// Existe, mas não tem `projetos/`: o app pergunta se pode preparar (AD-012).
+    SemEstrutura,
+}
+
+/// Diz se a pasta já é um workspace. Erro se a pasta não existe (RF-05).
+pub fn verificar_pasta(raiz: &Path) -> Result<EstadoPasta, String> {
+    if !raiz.is_dir() {
+        return Err(format!("Pasta não encontrada: {}", raiz.display()));
+    }
+    Ok(if raiz.join("projetos").is_dir() { EstadoPasta::Workspace } else { EstadoPasta::SemEstrutura })
+}
+
+/// Cria as pastas que faltam da estrutura do workspace. Não mexe no que já existe (AD-012).
+pub fn preparar_workspace(raiz: &Path) -> Result<(), String> {
+    if !raiz.is_dir() {
+        return Err(format!("Pasta não encontrada: {}", raiz.display()));
+    }
+    for pasta in PASTAS_DO_WORKSPACE {
+        std::fs::create_dir_all(raiz.join(pasta))
+            .map_err(|e| format!("não foi possível criar a pasta {pasta}: {e}"))?;
+    }
+    Ok(())
+}
+
 /// Lê todas as páginas `.md` em `<raiz>/projetos`, ignorando pastas e arquivos ocultos.
 /// Arquivo ou pasta com problema vira aviso e não impede a leitura dos demais (RF-05).
 /// IDs repetidos são corrigidos no disco (AD-023).
@@ -376,6 +409,51 @@ mod testes {
         let raiz = std::env::temp_dir().join(format!("teia-teste-{nome}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&raiz);
         raiz
+    }
+
+    #[test]
+    fn verifica_a_situacao_da_pasta() {
+        let raiz = pasta_temporaria("verificar");
+        assert!(verificar_pasta(&raiz).is_err());
+        std::fs::create_dir_all(&raiz).unwrap();
+        assert_eq!(verificar_pasta(&raiz), Ok(EstadoPasta::SemEstrutura));
+        std::fs::create_dir_all(raiz.join("projetos")).unwrap();
+        assert_eq!(verificar_pasta(&raiz), Ok(EstadoPasta::Workspace));
+        std::fs::remove_dir_all(&raiz).unwrap();
+    }
+
+    #[test]
+    fn prepara_pasta_vazia_e_abre_com_zero_paginas() {
+        let raiz = pasta_temporaria("preparar");
+        std::fs::create_dir_all(&raiz).unwrap();
+        preparar_workspace(&raiz).unwrap();
+        for pasta in PASTAS_DO_WORKSPACE {
+            assert!(raiz.join(pasta).is_dir(), "faltou {pasta}");
+        }
+        let ws = ler_workspace(&raiz).unwrap();
+        assert!(ws.paginas.is_empty() && ws.avisos.is_empty());
+        std::fs::remove_dir_all(&raiz).unwrap();
+    }
+
+    #[test]
+    fn preparar_nao_mexe_no_que_ja_existe() {
+        let raiz = pasta_temporaria("preparar-existente");
+        std::fs::create_dir_all(raiz.join("arquivos")).unwrap();
+        std::fs::write(raiz.join("arquivos/foto.txt"), "x").unwrap();
+        std::fs::write(raiz.join("notas.md"), "minhas notas").unwrap();
+        preparar_workspace(&raiz).unwrap();
+        preparar_workspace(&raiz).unwrap();
+        assert_eq!(std::fs::read_to_string(raiz.join("arquivos/foto.txt")).unwrap(), "x");
+        assert_eq!(std::fs::read_to_string(raiz.join("notas.md")).unwrap(), "minhas notas");
+        assert_eq!(verificar_pasta(&raiz), Ok(EstadoPasta::Workspace));
+        std::fs::remove_dir_all(&raiz).unwrap();
+    }
+
+    #[test]
+    fn preparar_pasta_inexistente_da_erro() {
+        let raiz = pasta_temporaria("preparar-inexistente");
+        assert!(preparar_workspace(&raiz).is_err());
+        assert!(!raiz.exists());
     }
 
     fn em_segundos(s: u64) -> Option<SystemTime> {
