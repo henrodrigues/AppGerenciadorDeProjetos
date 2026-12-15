@@ -34,7 +34,7 @@ Deixar abertura de workspace e leitura de páginas completas conforme as specs, 
 |---|---|---|---|---|---|
 | 1 | Consolidar a base atual | #2 | `feat/2-consolidar-base-atual` (PR #6, mesclado em `3b70bd8`) | concluída | 13/12/2026 |
 | 2 | Leitura sem travar | #3 | `feat/3-leitura-sem-travar` (PR #7, merge squash) | concluída | 14/12/2026 |
-| 3 | Preparar pasta nova | #4 | — | próxima | — |
+| 3 | Preparar pasta nova | #4 | `feat/4-preparar-pasta-nova` | em desenvolvimento | 14/12/2026 |
 | 4 | Converter arquivos soltos | #5 | — | não iniciada | — |
 
 ### Fase 1 — Consolidar a base atual
@@ -66,8 +66,11 @@ Deixar abertura de workspace e leitura de páginas completas conforme as specs, 
 
 - **Objetivo:** começar um workspace do zero pelo app.
 - **Passos:**
-  - [ ] Ao abrir pasta sem estrutura, perguntar e, se confirmado, criar `projetos/`, `arquivos/` e `.app/` (AD-012)
-  - [ ] Recusar não cria nada e mantém o estado anterior
+  - [x] Ao abrir pasta sem estrutura, perguntar e, se confirmado, criar `projetos/`, `arquivos/` e `.app/` (AD-012)
+  - [x] Recusar não cria nada e mantém o estado anterior
+  - [x] Pasta que não existe mais mostra "Pasta não encontrada" com o caminho da própria pasta (CA-08)
+  - [x] Testes: `verifica_a_situacao_da_pasta`, `prepara_pasta_vazia_e_abre_com_zero_paginas`, `preparar_nao_mexe_no_que_ja_existe`, `preparar_pasta_inexistente_da_erro`
+  - [ ] CI verde e conferência no app
 - **Pronto quando:** `abrir-workspace` CA-06, CA-07 e CA-10 passam.
 
 ### Fase 4 — Converter arquivos soltos

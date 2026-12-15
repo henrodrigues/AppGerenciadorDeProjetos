@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
-import { open } from "@tauri-apps/plugin-dialog";
-import type { Aviso, TipoAviso, Visao, Workspace } from "./types";
+import { ask, open } from "@tauri-apps/plugin-dialog";
+import type { Aviso, EstadoPasta, TipoAviso, Visao, Workspace } from "./types";
 import Teia from "./views/Teia";
 import Pagina from "./views/Pagina";
 import BaseDados from "./views/BaseDados";
@@ -18,6 +18,19 @@ const NAV: { id: Visao; rotulo: string }[] = [
 ];
 
 const CHAVE_ULTIMO = "teia.ultimoWorkspace";
+
+function nomeDaPasta(raiz: string) {
+  return raiz.split(/[\\/]/).filter(Boolean).pop() ?? raiz;
+}
+
+/** Pergunta se pode criar a estrutura numa pasta que ainda não é workspace (AD-012). */
+function confirmarPreparo(raiz: string) {
+  return ask(
+    `A pasta "${nomeDaPasta(raiz)}" ainda não é um workspace do Teia.\n\n` +
+      "Criar nela as pastas projetos, arquivos e .app? Nada do que já está na pasta é alterado.",
+    { title: "Preparar pasta", kind: "info", okLabel: "Criar", cancelLabel: "Cancelar" },
+  );
+}
 
 const ROTULO_AVISO: Record<TipoAviso, string> = { problema: "com problema", corrigido: "corrigido" };
 
@@ -42,6 +55,12 @@ export default function App() {
 
   async function carregar(raiz: string) {
     try {
+      const estado = await invoke<EstadoPasta>("verificar_pasta", { raiz });
+      if (estado === "sem_estrutura") {
+        // Recusar não cria nada e mantém o que estava aberto (RN-03).
+        if (!(await confirmarPreparo(raiz))) return;
+        await invoke("preparar_workspace", { raiz });
+      }
       const dados = await invoke<Workspace>("ler_workspace", { raiz });
       setAberto({ raiz, ...dados });
       setErro(null);
@@ -57,7 +76,7 @@ export default function App() {
     if (typeof pasta === "string") await carregar(pasta);
   }
 
-  const nome = aberto?.raiz.split(/[\\/]/).filter(Boolean).pop();
+  const nome = aberto && nomeDaPasta(aberto.raiz);
 
   return (
     <div className="app">
