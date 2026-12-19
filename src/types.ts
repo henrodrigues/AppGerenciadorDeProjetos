@@ -25,6 +25,9 @@ export interface Pagina {
 }
 
 /** "problema": ficou de fora ou precisa de atenção; "corrigido": o app consertou sozinho. */
+/** Situação da pasta escolhida: já é workspace ou precisa ser preparada. */
+export type EstadoPasta = "workspace" | "sem_estrutura";
+
 export type TipoAviso = "problema" | "corrigido";
 
 /** Arquivo ou pasta que exigiu atenção durante a leitura, e o motivo. */

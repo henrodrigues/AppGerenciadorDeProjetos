@@ -8,12 +8,24 @@ fn ler_workspace(raiz: String) -> Result<workspace::Workspace, String> {
     workspace::ler_workspace(&PathBuf::from(raiz))
 }
 
+/// Diz se a pasta escolhida já é um workspace ou precisa ser preparada.
+#[tauri::command]
+fn verificar_pasta(raiz: String) -> Result<workspace::EstadoPasta, String> {
+    workspace::verificar_pasta(&PathBuf::from(raiz))
+}
+
+/// Cria a estrutura do workspace na pasta, depois de o usuário confirmar (AD-012).
+#[tauri::command]
+fn preparar_workspace(raiz: String) -> Result<(), String> {
+    workspace::preparar_workspace(&PathBuf::from(raiz))
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
-        .invoke_handler(tauri::generate_handler![ler_workspace])
+        .invoke_handler(tauri::generate_handler![ler_workspace, verificar_pasta, preparar_workspace])
         .run(tauri::generate_context!())
         .expect("erro ao iniciar o Teia");
 }
