@@ -24,10 +24,10 @@ export interface Pagina {
   caminho: string;
 }
 
-/** "problema": ficou de fora ou precisa de atenção; "corrigido": o app consertou sozinho. */
 /** Situação da pasta escolhida: já é workspace ou precisa ser preparada. */
 export type EstadoPasta = "workspace" | "sem_estrutura";
 
+/** "problema": ficou de fora ou precisa de atenção; "corrigido": o app consertou sozinho. */
 export type TipoAviso = "problema" | "corrigido";
 
 /** Arquivo ou pasta que exigiu atenção durante a leitura, e o motivo. */
@@ -35,6 +35,17 @@ export interface Aviso {
   caminho: string;
   mensagem: string;
   tipo: TipoAviso;
+  /** Só em arquivos sem cabeçalho cuja pasta permite deduzir a página (AD-038). */
+  conversao?: Conversao;
+}
+
+/** Proposta de conversão de um arquivo sem cabeçalho: o que vai para o cabeçalho. */
+export interface Conversao {
+  tipo: TipoPagina;
+  pai?: string;
+  projeto?: string;
+  /** A pasta não indica o tipo: o usuário escolhe entre tarefa e parte (AD-041). */
+  escolher_tipo?: boolean;
 }
 
 /** Resultado do comando `ler_workspace` (ver src-tauri/src/workspace.rs). */

@@ -494,6 +494,24 @@ Rodada 2 (2026-12-12): Q-030 a Q-036 surgiram das respostas da rodada 1. As deci
 
 ---
 
+## Q-039 — Converter arquivo fora de `tarefas/` e `partes/`
+
+**✅ Respondida em 2026-12-19 → AD-041:** Perguntar o tipo (recomendação aceita), com a escolha feita no painel de problemas, onde todo arquivo solto fica listado.
+
+- **Prioridade:** importante
+- **Rótulo:** Conversão
+- **Afeta:** features/leitura-de-paginas/spec.md › RF-07
+- **Contexto:** AD-038 deduz o tipo pela pasta: `tarefas/` → tarefa, `partes/` → parte, `_projeto.md` → primária. Um arquivo sem cabeçalho solto direto na pasta do projeto (`projetos/video/Ideias.md`), na raiz de `projetos/` ou numa subpasta de `tarefas/` não tem tipo deduzível.
+- **Pergunta:** O que o app deve fazer com esses arquivos?
+- **Opções:**
+  1. **Não oferecer conversão** — continuam como problema, com o motivo "a pasta não indica o tipo"; você move o arquivo para `tarefas/` ou `partes/` e reabre
+  2. **Perguntar o tipo** — o app oferece a conversão e você escolhe tarefa ou parte
+  3. **Converter como tarefa** — padrão tarefa, ligada à primária do projeto
+- **Recomendação:** Perguntar o tipo — resolve sem mover arquivos, e o arquivo fica onde você o colocou.
+- **Se não respondida:** segue a opção 1 (comportamento implementado na fase 4).
+
+---
+
 # Podem esperar
 
 ## Q-022 — Página em duas partes ou dois projetos

@@ -62,3 +62,20 @@ body { margin: 0; }
 .inicio-ultimo:hover { background: #2a2a2a; }
 .inicio-rotulo { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--texto-suave); }
 .inicio-caminho { font-size: 12px; color: var(--texto-suave); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Lista de avisos da leitura (RF-05) e conversão de arquivos (AD-022) */
+.topo-aviso { border: 0; padding: 0; background: none; font: inherit; cursor: pointer; }
+.topo-aviso:hover { text-decoration: underline; }
+.avisos { border-bottom: 1px solid var(--borda); background: var(--painel); max-height: 40vh; overflow: auto; }
+.avisos-topo { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; font-size: 13px; }
+.avisos-vazio { margin: 0; padding: 0 16px 12px; color: var(--texto-suave); font-size: 13px; }
+.avisos-lista { list-style: none; margin: 0; padding: 0 16px 12px; display: flex; flex-direction: column; gap: 6px; }
+.aviso {
+  display: flex; align-items: center; gap: 12px; padding: 8px 10px;
+  border: 1px solid var(--borda); border-radius: 6px; background: var(--fundo); font-size: 13px;
+}
+.aviso-tipo { width: 72px; flex-shrink: 0; font-size: 12px; }
+.aviso-texto { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.aviso-caminho { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.aviso-acoes { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.aviso-motivo { color: var(--texto-suave); font-size: 12px; }

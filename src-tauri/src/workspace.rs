@@ -74,6 +74,22 @@ pub struct Aviso {
     pub caminho: String,
     pub mensagem: String,
     pub tipo: TipoAviso,
+    /// Só em arquivos sem cabeçalho cuja pasta permite deduzir a página (AD-038).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub conversao: Option<Conversao>,
+}
+
+/// Proposta de conversão de um arquivo sem cabeçalho em página: o que vai para o cabeçalho.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct Conversao {
+    pub tipo: TipoPagina,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub pai: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub projeto: Option<String>,
+    /// A pasta não indica o tipo: o usuário escolhe entre tarefa e parte (AD-041).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub escolher_tipo: bool,
 }
 
 #[derive(Debug, Serialize, PartialEq, Default)]
@@ -133,6 +149,8 @@ pub fn ler_workspace_com(
         return Err(format!("Pasta não encontrada: {}", projetos.display()));
     }
     let mut ws = Workspace::default();
+    // Índices em `ws.avisos` dos arquivos sem cabeçalho (candidatos à conversão).
+    let mut sem_cabecalho = Vec::new();
     let entradas = WalkDir::new(&projetos)
         .into_iter()
         .filter_entry(|e| !e.file_name().to_string_lossy().starts_with('.'));
@@ -146,6 +164,7 @@ pub fn ler_workspace_com(
                     caminho,
                     mensagem: format!("não foi possível ler a pasta: {erro}"),
                     tipo: TipoAviso::Problema,
+                    conversao: None,
                 });
                 continue;
             }
@@ -155,18 +174,120 @@ pub fn ler_workspace_com(
             continue;
         }
         let rel = relativo(raiz, caminho);
-        let resultado = std::fs::read_to_string(caminho)
-            .map_err(|e| format!("não foi possível ler: {e}"))
-            .and_then(|texto| interpretar_pagina(&rel, &texto));
-        match resultado {
+        let texto = std::fs::read_to_string(caminho).map_err(|e| format!("não foi possível ler: {e}"));
+        if matches!(&texto, Ok(t) if separar(t).0.is_none()) {
+            sem_cabecalho.push(ws.avisos.len());
+        }
+        match texto.and_then(|t| interpretar_pagina(&rel, &t)) {
             Ok(pagina) => ws.paginas.push(pagina),
-            Err(mensagem) => ws.avisos.push(Aviso { caminho: rel, mensagem, tipo: TipoAviso::Problema }),
+            Err(mensagem) => {
+                ws.avisos.push(Aviso { caminho: rel, mensagem, tipo: TipoAviso::Problema, conversao: None })
+            }
         }
     }
     resolver_ids_repetidos(raiz, &mut ws, data_de);
+    propor_conversoes(&mut ws, &sem_cabecalho);
     ws.paginas.sort_by(|a, b| a.caminho.cmp(&b.caminho));
     ws.avisos.sort_by(|a, b| a.caminho.cmp(&b.caminho));
     Ok(ws)
+}
+
+/// Para cada arquivo sem cabeçalho, anexa a proposta de conversão ao aviso,
+/// ou explica no aviso por que não dá para converter.
+fn propor_conversoes(ws: &mut Workspace, sem_cabecalho: &[usize]) {
+    let primarias: HashMap<&str, &str> = ws
+        .paginas
+        .iter()
+        .filter(|p| p.tipo == TipoPagina::Primaria)
+        .map(|p| (p.caminho.as_str(), p.id.as_str()))
+        .collect();
+    let mut propostas = Vec::new();
+    for &i in sem_cabecalho {
+        let aviso = &ws.avisos[i];
+        propostas.push((i, deduzir_conversao(&aviso.caminho, |c| primarias.get(c).map(|s| s.to_string()))));
+    }
+    for (i, proposta) in propostas {
+        match proposta {
+            Ok(c) => ws.avisos[i].conversao = Some(c),
+            Err(motivo) => ws.avisos[i].mensagem.push_str(&format!("; não dá para converter: {motivo}")),
+        }
+    }
+}
+
+/// Regra da conversão (AD-038): o tipo e a ligação vêm da pasta do arquivo.
+/// - `projetos/<projeto>/_projeto.md` → página primária;
+/// - `projetos/<projeto>/tarefas/<arquivo>.md` → tarefa isolada, ligada à primária;
+/// - `projetos/<projeto>/partes/<arquivo>.md` → parte, ligada à primária.
+/// - outro lugar dentro da pasta do projeto → o usuário escolhe tarefa ou parte (AD-041).
+/// Fora da pasta de um projeto não há conversão. `id_da_primaria` recebe o caminho do `_projeto.md`.
+/// Regra isolada aqui de propósito: as decisões podem mudar nos testes (AD-032).
+pub fn deduzir_conversao(
+    caminho: &str,
+    id_da_primaria: impl Fn(&str) -> Option<String>,
+) -> Result<Conversao, String> {
+    let partes: Vec<&str> = caminho.split('/').collect();
+    let (projeto, resto) = match partes.as_slice() {
+        ["projetos", projeto, resto @ ..] if !resto.is_empty() => (*projeto, resto),
+        _ => return Err("o arquivo não está dentro da pasta de um projeto".into()),
+    };
+    let (tipo, escolher_tipo) = match resto {
+        ["_projeto.md"] => {
+            return Ok(Conversao { tipo: TipoPagina::Primaria, pai: None, projeto: None, escolher_tipo: false })
+        }
+        ["tarefas", _] => (TipoPagina::Tarefa, false),
+        ["partes", _] => (TipoPagina::Parte, false),
+        _ => (TipoPagina::Tarefa, true),
+    };
+    let primaria = id_da_primaria(&format!("projetos/{projeto}/_projeto.md"))
+        .ok_or("o projeto ainda não tem página primária válida (`_projeto.md`)")?;
+    Ok(Conversao { tipo, pai: Some(primaria.clone()), projeto: Some(primaria), escolher_tipo })
+}
+
+/// Acrescenta o cabeçalho no início do texto. O texto existente fica byte a byte igual
+/// (RN-07); a quebra de linha do cabeçalho segue a do arquivo e o BOM continua no início.
+pub fn acrescentar_cabecalho(texto: &str, id: &str, c: &Conversao) -> String {
+    let (bom, corpo) = match texto.strip_prefix('\u{feff}') {
+        Some(resto) => ("\u{feff}", resto),
+        None => ("", texto),
+    };
+    let nl = if corpo.contains("\r\n") { "\r\n" } else { "\n" };
+    let tipo = match c.tipo {
+        TipoPagina::Primaria => "primaria",
+        TipoPagina::Parte => "parte",
+        TipoPagina::Tarefa => "tarefa",
+    };
+    let mut cab = format!("---{nl}id: {id}{nl}tipo: {tipo}{nl}");
+    if let Some(pai) = &c.pai {
+        cab.push_str(&format!("pai: {pai}{nl}"));
+    }
+    if let Some(projeto) = &c.projeto {
+        cab.push_str(&format!("projeto: {projeto}{nl}"));
+    }
+    format!("{bom}{cab}---{nl}{corpo}")
+}
+
+/// Converte em página um arquivo sem cabeçalho, depois da confirmação do usuário (AD-022, AD-038).
+/// Devolve o `id` novo. Recusa caminhos fora de `projetos/` e arquivos que já têm cabeçalho.
+pub fn converter_arquivo(raiz: &Path, caminho: &str, c: &Conversao) -> Result<String, String> {
+    let seguro = caminho.starts_with("projetos/")
+        && caminho.ends_with(".md")
+        && !caminho.split(['/', '\\']).any(|p| p == ".." || p.is_empty());
+    if !seguro {
+        return Err(format!("caminho inválido: {caminho}"));
+    }
+    let e_projeto = caminho.split('/').count() == 3 && caminho.ends_with("/_projeto.md");
+    if (c.tipo == TipoPagina::Primaria) != e_projeto {
+        return Err("só o arquivo `_projeto.md` pode virar página primária, e ele só pode virar primária".into());
+    }
+    let arquivo = raiz.join(caminho);
+    let texto = std::fs::read_to_string(&arquivo).map_err(|e| format!("não foi possível ler: {e}"))?;
+    if separar(&texto).0.is_some() {
+        return Err("o arquivo já tem cabeçalho".into());
+    }
+    let id = ulid::Ulid::new().to_string();
+    std::fs::write(&arquivo, acrescentar_cabecalho(&texto, &id, c))
+        .map_err(|e| format!("não foi possível gravar: {e}"))?;
+    Ok(id)
 }
 
 fn relativo(raiz: &Path, caminho: &Path) -> String {
@@ -218,6 +339,7 @@ fn resolver_ids_repetidos(
                         caminho,
                         mensagem: format!("id {antigo} repetido em {original}; recebeu o id novo {novo}"),
                         tipo: TipoAviso::Corrigido,
+                        conversao: None,
                     });
                 }
                 Err(erro) => {
@@ -226,6 +348,7 @@ fn resolver_ids_repetidos(
                         caminho,
                         mensagem: format!("id repetido em {original}; não foi possível gravar um id novo: {erro}"),
                         tipo: TipoAviso::Problema,
+                        conversao: None,
                     });
                 }
             }
@@ -454,6 +577,89 @@ mod testes {
         let raiz = pasta_temporaria("preparar-inexistente");
         assert!(preparar_workspace(&raiz).is_err());
         assert!(!raiz.exists());
+    }
+
+    fn sem_primaria(_: &str) -> Option<String> {
+        None
+    }
+
+    #[test]
+    fn deduz_conversao_pela_pasta() {
+        let primaria = |c: &str| (c == "projetos/video/_projeto.md").then(|| "01P".to_string());
+        let ligada = |tipo| Conversao { tipo, pai: Some("01P".into()), projeto: Some("01P".into()), escolher_tipo: false };
+        let a_escolher = Conversao { escolher_tipo: true, ..ligada(TipoPagina::Tarefa) };
+        assert_eq!(deduzir_conversao("projetos/video/tarefas/Nota.md", primaria), Ok(ligada(TipoPagina::Tarefa)));
+        assert_eq!(deduzir_conversao("projetos/video/partes/Roteiro.md", primaria), Ok(ligada(TipoPagina::Parte)));
+        assert_eq!(
+            deduzir_conversao("projetos/video/_projeto.md", sem_primaria),
+            Ok(Conversao { tipo: TipoPagina::Primaria, pai: None, projeto: None, escolher_tipo: false })
+        );
+        assert!(deduzir_conversao("projetos/video/tarefas/Nota.md", sem_primaria).is_err());
+        assert_eq!(deduzir_conversao("projetos/video/Solta.md", primaria), Ok(a_escolher.clone()));
+        assert_eq!(deduzir_conversao("projetos/video/tarefas/sub/Nota.md", primaria), Ok(a_escolher));
+        assert!(deduzir_conversao("projetos/Solta.md", primaria).is_err());
+    }
+
+    #[test]
+    fn cabecalho_acrescentado_preserva_o_texto() {
+        let c = Conversao { tipo: TipoPagina::Tarefa, pai: Some("01P".into()), projeto: Some("01P".into()), escolher_tipo: false };
+        let lf = acrescentar_cabecalho("Nota solta.\n", "01N", &c);
+        assert_eq!(lf, "---\nid: 01N\ntipo: tarefa\npai: 01P\nprojeto: 01P\n---\nNota solta.\n");
+        let crlf = acrescentar_cabecalho("\u{feff}Linha 1\r\nLinha 2", "01N", &c);
+        assert!(crlf.starts_with("\u{feff}---\r\nid: 01N\r\n"));
+        assert!(crlf.ends_with("---\r\nLinha 1\r\nLinha 2"));
+        let p = interpretar_pagina("projetos/video/tarefas/Nota solta.md", &lf).unwrap();
+        assert_eq!((p.id.as_str(), p.tipo, p.projeto.as_str()), ("01N", TipoPagina::Tarefa, "01P"));
+        let (_, corpo) = separar(&crlf);
+        assert_eq!(corpo, "Linha 1\r\nLinha 2");
+    }
+
+    #[test]
+    fn arquivo_sem_cabecalho_vira_pagina_apos_conversao() {
+        let raiz = pasta_temporaria("converter");
+        std::fs::create_dir_all(raiz.join("projetos/video/tarefas")).unwrap();
+        std::fs::write(raiz.join("projetos/video/_projeto.md"), "---\nid: 01P\ntipo: primaria\n---\n").unwrap();
+        std::fs::write(raiz.join("projetos/video/tarefas/Nota solta.md"), "Nota solta, sem cabeçalho.\n").unwrap();
+        std::fs::write(raiz.join("projetos/video/Perdida.md"), "fora de tarefas/ e partes/\n").unwrap();
+        std::fs::write(raiz.join("projetos/Sem projeto.md"), "na raiz de projetos/\n").unwrap();
+
+        let ws = ler_workspace(&raiz).unwrap();
+        assert_eq!(ws.paginas.len(), 1);
+        let nota = ws.avisos.iter().find(|a| a.caminho.ends_with("Nota solta.md")).unwrap();
+        let proposta = nota.conversao.clone().expect("deveria propor a conversão");
+        assert_eq!(proposta.tipo, TipoPagina::Tarefa);
+        assert!(!proposta.escolher_tipo);
+        let perdida = ws.avisos.iter().find(|a| a.caminho.ends_with("Perdida.md")).unwrap();
+        assert!(perdida.conversao.as_ref().is_some_and(|c| c.escolher_tipo));
+        let solta = ws.avisos.iter().find(|a| a.caminho.ends_with("Sem projeto.md")).unwrap();
+        assert!(solta.conversao.is_none() && solta.mensagem.contains("não dá para converter"));
+
+        let id = converter_arquivo(&raiz, &nota.caminho, &proposta).unwrap();
+        let texto = std::fs::read_to_string(raiz.join(&nota.caminho)).unwrap();
+        assert!(texto.ends_with("---\nNota solta, sem cabeçalho.\n"));
+        assert!(converter_arquivo(&raiz, &nota.caminho, &proposta).is_err(), "já tem cabeçalho");
+
+        // Na pasta que não indica o tipo, vale o tipo escolhido pelo usuário (AD-041).
+        let parte = Conversao { tipo: TipoPagina::Parte, escolher_tipo: false, ..perdida.conversao.clone().unwrap() };
+        let primaria_errada = Conversao { tipo: TipoPagina::Primaria, ..parte.clone() };
+        assert!(converter_arquivo(&raiz, &perdida.caminho, &primaria_errada).is_err());
+        converter_arquivo(&raiz, &perdida.caminho, &parte).unwrap();
+
+        let ws = ler_workspace(&raiz).unwrap();
+        assert_eq!(ws.paginas.len(), 3);
+        let tarefa = ws.paginas.iter().find(|p| p.id == id).unwrap();
+        assert_eq!((tarefa.titulo.as_str(), tarefa.projeto.as_str()), ("Nota solta", "01P"));
+        assert!(ws.paginas.iter().any(|p| p.titulo == "Perdida" && p.tipo == TipoPagina::Parte));
+        std::fs::remove_dir_all(&raiz).unwrap();
+    }
+
+    #[test]
+    fn converter_recusa_caminho_fora_de_projetos() {
+        let c = Conversao { tipo: TipoPagina::Tarefa, pai: None, projeto: Some("01P".into()), escolher_tipo: false };
+        let raiz = pasta_temporaria("converter-fora");
+        for caminho in ["../fora.md", "projetos/../fora.md", "arquivos/x.md", "projetos/a/b.txt", "projetos//x.md"] {
+            assert!(converter_arquivo(&raiz, caminho, &c).is_err(), "{caminho}");
+        }
     }
 
     fn em_segundos(s: u64) -> Option<SystemTime> {

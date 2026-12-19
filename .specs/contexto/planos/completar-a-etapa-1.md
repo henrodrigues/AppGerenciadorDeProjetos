@@ -35,7 +35,7 @@ Deixar abertura de workspace e leitura de páginas completas conforme as specs, 
 | 1 | Consolidar a base atual | #2 | `feat/2-consolidar-base-atual` (PR #6, mesclado em `3b70bd8`) | concluída | 13/12/2026 |
 | 2 | Leitura sem travar | #3 | `feat/3-leitura-sem-travar` (PR #7, merge squash) | concluída | 14/12/2026 |
 | 3 | Preparar pasta nova | #4 | `feat/4-preparar-pasta-nova` (PR #8, merge squash) | concluída | 19/12/2026 |
-| 4 | Converter arquivos soltos | #5 | — | próxima | — |
+| 4 | Converter arquivos soltos | #5 | `feat/5-converter-arquivos-soltos` (PR #9, commit de merge) | concluída | 19/12/2026 |
 
 ### Fase 1 — Consolidar a base atual
 
@@ -78,9 +78,13 @@ Deixar abertura de workspace e leitura de páginas completas conforme as specs, 
 
 - **Objetivo:** transformar `.md` sem cabeçalho em páginas sem trabalho manual.
 - **Passos:**
-  - [ ] Listar os arquivos com problema, com o motivo
-  - [ ] Oferecer conversão: deduzir tipo e ligação pela pasta e pedir confirmação (AD-022, AD-038)
-  - [ ] Conversão só acrescenta o cabeçalho; o texto fica intacto (RN-07)
+  - [x] Listar os arquivos com problema, com o motivo (painel aberto ao clicar em "N com problema" ou "N corrigido")
+  - [x] Oferecer conversão: deduzir tipo e ligação pela pasta e pedir confirmação (AD-022, AD-038)
+  - [x] Conversão só acrescenta o cabeçalho; o texto fica intacto (RN-07)
+  - [x] Testes: `deduz_conversao_pela_pasta`, `cabecalho_acrescentado_preserva_o_texto`, `arquivo_sem_cabecalho_vira_pagina_apos_conversao`, `converter_recusa_caminho_fora_de_projetos`
+  - [x] Arquivo em pasta que não indica o tipo: escolher tarefa ou parte no painel de problemas (AD-041)
+  - [x] CI verde no PR #9 na primeira tentativa, 18 de 18 testes
+  - [x] Conferir no app (instalador do PR #9 + `teia-exemplo`): `Nota solta.md` virou tarefa pela pasta; `Ideias.md` (fora de `tarefas/` e `partes/`) virou página com o tipo escolhido no painel; só o cabeçalho foi acrescentado (19/12/2026)
 - **Pronto quando:** `leitura-de-paginas` CA-08 e CA-13 passam.
 
 ## Propostas em aberto
