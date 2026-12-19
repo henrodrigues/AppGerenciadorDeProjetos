@@ -6,7 +6,7 @@
 | Issue pai | #1 |
 | Status | em desenvolvimento |
 | Criado em | 13/12/2026 |
-| Última atualização | 14/12/2026 |
+| Última atualização | 19/12/2026 |
 | Pesquisa / spec | `.specs/features/abrir-workspace/spec.md`, `.specs/features/leitura-de-paginas/spec.md` |
 
 ## Objetivo
@@ -34,8 +34,8 @@ Deixar abertura de workspace e leitura de páginas completas conforme as specs, 
 |---|---|---|---|---|---|
 | 1 | Consolidar a base atual | #2 | `feat/2-consolidar-base-atual` (PR #6, mesclado em `3b70bd8`) | concluída | 13/12/2026 |
 | 2 | Leitura sem travar | #3 | `feat/3-leitura-sem-travar` (PR #7, merge squash) | concluída | 14/12/2026 |
-| 3 | Preparar pasta nova | #4 | `feat/4-preparar-pasta-nova` | em desenvolvimento | 14/12/2026 |
-| 4 | Converter arquivos soltos | #5 | — | não iniciada | — |
+| 3 | Preparar pasta nova | #4 | `feat/4-preparar-pasta-nova` (PR #8, merge squash) | concluída | 19/12/2026 |
+| 4 | Converter arquivos soltos | #5 | — | próxima | — |
 
 ### Fase 1 — Consolidar a base atual
 
@@ -70,7 +70,8 @@ Deixar abertura de workspace e leitura de páginas completas conforme as specs, 
   - [x] Recusar não cria nada e mantém o estado anterior
   - [x] Pasta que não existe mais mostra "Pasta não encontrada" com o caminho da própria pasta (CA-08)
   - [x] Testes: `verifica_a_situacao_da_pasta`, `prepara_pasta_vazia_e_abre_com_zero_paginas`, `preparar_nao_mexe_no_que_ja_existe`, `preparar_pasta_inexistente_da_erro`
-  - [ ] CI verde e conferência no app
+  - [x] CI verde no PR #8 na primeira tentativa, 14 de 14 testes
+  - [x] Conferir no app (instalador do PR #8): Criar preparou `teia-nova` e abriu com 0 páginas; Cancelar em `teia-teste-cancelar` voltou à tela inicial sem criar nada; pasta já preparada abre direto (19/12/2026)
 - **Pronto quando:** `abrir-workspace` CA-06, CA-07 e CA-10 passam.
 
 ### Fase 4 — Converter arquivos soltos
