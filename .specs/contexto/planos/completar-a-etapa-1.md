@@ -4,7 +4,7 @@
 |---|---|
 | Slug | `completar-a-etapa-1` |
 | Issue pai | #1 |
-| Status | em desenvolvimento |
+| Status | resolvida |
 | Criado em | 13/12/2026 |
 | Última atualização | 19/12/2026 |
 | Pesquisa / spec | `.specs/features/abrir-workspace/spec.md`, `.specs/features/leitura-de-paginas/spec.md` |
@@ -23,10 +23,10 @@ Deixar abertura de workspace e leitura de páginas completas conforme as specs, 
 
 ## DoD do conjunto
 
-- [ ] Os critérios de aceite de `abrir-workspace` passam.
-- [ ] Os critérios de aceite de `leitura-de-paginas` passam, exceto CA-12 (listas de valores, fora desta atividade).
-- [ ] CI verde na `main` (Rust compila e `cargo test` passa).
-- [ ] Itens de C-15 resolvidos, exceto listas de valores.
+- [x] Os critérios de aceite de `abrir-workspace` passam.
+- [x] Os critérios de aceite de `leitura-de-paginas` passam, exceto CA-12 (listas de valores, fora desta atividade).
+- [x] CI verde na `main` (Rust compila e `cargo test` passa).
+- [x] Itens de C-15 resolvidos, exceto listas de valores.
 
 ## Fases
 
@@ -86,6 +86,10 @@ Deixar abertura de workspace e leitura de páginas completas conforme as specs, 
   - [x] CI verde no PR #9 na primeira tentativa, 18 de 18 testes
   - [x] Conferir no app (instalador do PR #9 + `teia-exemplo`): `Nota solta.md` virou tarefa pela pasta; `Ideias.md` (fora de `tarefas/` e `partes/`) virou página com o tipo escolhido no painel; só o cabeçalho foi acrescentado (19/12/2026)
 - **Pronto quando:** `leitura-de-paginas` CA-08 e CA-13 passam.
+
+## Validação
+
+- Validada pelo responsável em 19/12/2026: P1 a P5 resolvidos (P3 coberto por teste automático). Ficam para outras atividades as listas de valores (AD-010, AD-039) e a pasta de projeto copiada inteira (Q-038).
 
 ## Propostas em aberto
 
