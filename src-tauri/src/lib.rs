@@ -20,12 +20,18 @@ fn preparar_workspace(raiz: String) -> Result<(), String> {
     workspace::preparar_workspace(&PathBuf::from(raiz))
 }
 
+/// Converte em página um arquivo sem cabeçalho, depois da confirmação (AD-022, AD-038).
+#[tauri::command]
+fn converter_arquivo(raiz: String, caminho: String, conversao: workspace::Conversao) -> Result<String, String> {
+    workspace::converter_arquivo(&PathBuf::from(raiz), &caminho, &conversao)
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
-        .invoke_handler(tauri::generate_handler![ler_workspace, verificar_pasta, preparar_workspace])
+        .invoke_handler(tauri::generate_handler![ler_workspace, verificar_pasta, preparar_workspace, converter_arquivo])
         .run(tauri::generate_context!())
         .expect("erro ao iniciar o Teia");
 }

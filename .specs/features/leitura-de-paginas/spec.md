@@ -15,7 +15,7 @@ Usuário único. Indiretamente, qualquer ferramenta externa que edite os mesmos 
 - RF-04 — O título da página é o nome do arquivo, sem a extensão (AD-025). O título da página primária, cujo arquivo é sempre `_projeto.md`, é o nome da pasta do projeto (AD-033).
 - RF-05 — Um arquivo ou pasta que não puder ser lido não deve impedir a leitura dos demais; o sistema deve listar os que tiveram problema e o motivo de cada um (AD-022).
 - RF-06 — A página primária sem a propriedade `projeto` é o próprio projeto (AD-024).
-- RF-07 — Para cada arquivo Markdown sem cabeçalho, o sistema deve oferecer convertê-lo em página, adicionando o cabeçalho (AD-022). Tipo, projeto e pai são deduzidos pela pasta (`tarefas/` → tarefa isolada, `partes/` → parte, ambas ligadas à primária do projeto) e o usuário confirma antes de gravar (AD-038).
+- RF-07 — Para cada arquivo Markdown sem cabeçalho, o sistema deve oferecer convertê-lo em página, adicionando o cabeçalho (AD-022). Tipo, projeto e pai são deduzidos pela pasta (`tarefas/` → tarefa isolada, `partes/` → parte, ambas ligadas à primária do projeto) e o usuário confirma antes de gravar (AD-038). Em outra pasta do projeto, o usuário escolhe entre tarefa e parte, na lista de problemas (AD-041). Fora da pasta de um projeto não há conversão.
 
 ## Regras de negócio
 - RN-01 — A identidade da página é o `id`; renomear ou mover o arquivo não muda a página (AD-004).

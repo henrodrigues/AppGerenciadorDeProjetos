@@ -1,13 +1,14 @@
 import { useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { ask, open } from "@tauri-apps/plugin-dialog";
-import type { Aviso, EstadoPasta, TipoAviso, Visao, Workspace } from "./types";
+import type { Aviso, Conversao, EstadoPasta, TipoAviso, Visao, Workspace } from "./types";
 import Teia from "./views/Teia";
 import Pagina from "./views/Pagina";
 import BaseDados from "./views/BaseDados";
 import Kanban from "./views/Kanban";
 import Arquivos from "./views/Arquivos";
 import Inicio from "./views/Inicio";
+import Avisos from "./views/Avisos";
 
 const NAV: { id: Visao; rotulo: string }[] = [
   { id: "teia", rotulo: "Teia" },
@@ -34,23 +35,37 @@ function confirmarPreparo(raiz: string) {
 
 const ROTULO_AVISO: Record<TipoAviso, string> = { problema: "com problema", corrigido: "corrigido" };
 
-function ResumoAvisos({ avisos, tipo }: { avisos: Aviso[]; tipo: TipoAviso }) {
+function ResumoAvisos({ avisos, tipo, onClick }: { avisos: Aviso[]; tipo: TipoAviso; onClick: () => void }) {
   const lista = avisos.filter((a) => a.tipo === tipo);
   if (lista.length === 0) return null;
   return (
-    <span
-      className={tipo === "problema" ? "topo-erro" : "topo-corrigido"}
-      title={lista.map((a) => `${a.caminho}: ${a.mensagem}`).join("\n")}
-    >
-      {" "}· {lista.length} {ROTULO_AVISO[tipo]}
-    </span>
+    <>
+      {" "}·{" "}
+      <button
+        type="button"
+        className={tipo === "problema" ? "topo-aviso topo-erro" : "topo-aviso topo-corrigido"}
+        title={lista.map((a) => `${a.caminho}: ${a.mensagem}`).join("\n")}
+        onClick={onClick}
+      >
+        {lista.length} {ROTULO_AVISO[tipo]}
+      </button>
+    </>
   );
+}
+
+/** Descreve, para a confirmação, a página que a conversão vai criar (AD-038). */
+function descreverConversao(aviso: Aviso, c: Conversao, paginas: Workspace["paginas"]) {
+  if (c.tipo === "primaria") return `página primária do projeto "${aviso.caminho.split("/")[1]}"`;
+  const projeto = paginas.find((p) => p.id === c.projeto)?.titulo ?? c.projeto;
+  const tipo = c.tipo === "tarefa" ? "tarefa" : "parte";
+  return `${tipo} do projeto "${projeto}", ligada à página primária`;
 }
 
 export default function App() {
   const [visao, setVisao] = useState<Visao>("teia");
   const [aberto, setAberto] = useState<({ raiz: string } & Workspace) | null>(null);
   const [erro, setErro] = useState<string | null>(null);
+  const [verAvisos, setVerAvisos] = useState(false);
   const [ultimo, setUltimo] = useState(() => localStorage.getItem(CHAVE_ULTIMO));
 
   async function carregar(raiz: string) {
@@ -66,6 +81,26 @@ export default function App() {
       setErro(null);
       localStorage.setItem(CHAVE_ULTIMO, raiz);
       setUltimo(raiz);
+    } catch (e) {
+      setErro(String(e));
+    }
+  }
+
+  /** Converte um arquivo sem cabeçalho em página, só depois da confirmação (AD-038). */
+  async function converter(aviso: Aviso, tipo: Conversao["tipo"]) {
+    if (!aberto || !aviso.conversao) return;
+    // Na pasta que não indica o tipo, vale o tipo escolhido no painel (AD-041).
+    const conversao: Conversao = { ...aviso.conversao, tipo, escolher_tipo: false };
+    const nomeArquivo = aviso.caminho.split("/").pop()?.replace(/\.md$/, "");
+    const confirmado = await ask(
+      `Converter "${nomeArquivo}" em ${descreverConversao(aviso, conversao, aberto.paginas)}?\n\n` +
+        "Só o cabeçalho é acrescentado no início do arquivo; o texto não muda.",
+      { title: "Converter em página", kind: "info", okLabel: "Converter", cancelLabel: "Cancelar" },
+    );
+    if (!confirmado) return;
+    try {
+      await invoke<string>("converter_arquivo", { raiz: aberto.raiz, caminho: aviso.caminho, conversao });
+      await carregar(aberto.raiz);
     } catch (e) {
       setErro(String(e));
     }
@@ -87,8 +122,8 @@ export default function App() {
         ) : aberto ? (
           <span className="topo-info" title={aberto.raiz}>
             {nome} · {aberto.paginas.length} páginas
-            <ResumoAvisos avisos={aberto.avisos} tipo="problema" />
-            <ResumoAvisos avisos={aberto.avisos} tipo="corrigido" />
+            <ResumoAvisos avisos={aberto.avisos} tipo="problema" onClick={() => setVerAvisos((v) => !v)} />
+            <ResumoAvisos avisos={aberto.avisos} tipo="corrigido" onClick={() => setVerAvisos((v) => !v)} />
           </span>
         ) : (
           <span className="topo-info">Nenhum workspace aberto</span>
@@ -107,27 +142,32 @@ export default function App() {
           onEscolherPasta={() => void escolherPasta()}
         />
       ) : (
-        <div className="corpo">
-          <nav className="lateral" aria-label="Navegação">
-            {NAV.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                className={item.id === visao ? "nav ativo" : "nav"}
-                onClick={() => setVisao(item.id)}
-              >
-                {item.rotulo}
-              </button>
-            ))}
-          </nav>
-          <main className="conteudo">
-            {visao === "teia" && <Teia />}
-            {visao === "base" && <BaseDados />}
-            {visao === "kanban" && <Kanban />}
-            {visao === "pagina" && <Pagina />}
-            {visao === "arquivos" && <Arquivos />}
-          </main>
-        </div>
+        <>
+          {verAvisos && (
+            <Avisos avisos={aberto.avisos} onConverter={(a, tipo) => void converter(a, tipo)} onFechar={() => setVerAvisos(false)} />
+          )}
+          <div className="corpo">
+            <nav className="lateral" aria-label="Navegação">
+              {NAV.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={item.id === visao ? "nav ativo" : "nav"}
+                  onClick={() => setVisao(item.id)}
+                >
+                  {item.rotulo}
+                </button>
+              ))}
+            </nav>
+            <main className="conteudo">
+              {visao === "teia" && <Teia />}
+              {visao === "base" && <BaseDados />}
+              {visao === "kanban" && <Kanban />}
+              {visao === "pagina" && <Pagina />}
+              {visao === "arquivos" && <Arquivos />}
+            </main>
+          </div>
+        </>
       )}
     </div>
   );

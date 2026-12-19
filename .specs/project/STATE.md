@@ -47,6 +47,7 @@ AD-001 a AD-008 vêm dos documentos do autor original e do código. A partir de 
 | AD-038 | 2026-12-12 | Conversão de arquivo em página: o app deduz tipo e ligação pela pasta (`tarefas/` → tarefa isolada, `partes/` → parte, ligadas à primária) e pede confirmação | Rápido e sem surpresa | Q-035 |
 | AD-039 | 2026-12-12 | Valor de `status` ou `prioridade` fora da lista, vindo de fora do app, é aceito e incluído na lista | Arquivos são a fonte da verdade | Q-036 |
 | AD-040 | 2026-12-13 | Fluxo de trabalho: atividade = issue pai, fase = sub-issue com branch própria, issue pai fechada após validação manual; contexto da IA em `.specs/contexto/` (diário, planos, decisões por atividade) | Retomar o trabalho sem repetir contexto | Pedido do responsável; `.specs/FLUXO_DE_TRABALHO.md` |
+| AD-041 | 2026-12-19 | Arquivo sem cabeçalho em pasta do projeto que não indica o tipo (fora de `tarefas/` e `partes/`): a lista de problemas oferece a conversão e o usuário escolhe tarefa ou parte, ligada à primária; fora da pasta de um projeto não há conversão | Converter sem mover o arquivo; todo arquivo solto fica listado no painel de problemas | Q-039 |
 
 ## Bloqueios
 
