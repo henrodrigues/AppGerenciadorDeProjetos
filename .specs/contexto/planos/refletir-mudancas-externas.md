@@ -1,0 +1,55 @@
+# Refletir mudanças externas
+
+| Campo | Valor |
+|---|---|
+| Slug | `refletir-mudancas-externas` |
+| Issue pai | #11 |
+| Status | em desenvolvimento |
+| Criado em | 20/12/2026 |
+| Última atualização | 20/12/2026 |
+| Pesquisa / spec | `.specs/features/mudancas-externas/spec.md` |
+
+## Objetivo
+
+Com um workspace aberto, o app percebe sozinho quando um arquivo de página é criado, alterado, renomeado ou apagado fora dele, e continua rápido com até 5.000 páginas (AD-021).
+
+## Problemas que esta atividade resolve
+
+- P1 — Mudanças feitas fora do app só aparecem ao reabrir o workspace (`mudancas-externas` RF-01, RF-02).
+- P2 — O tempo de abertura de um workspace grande nunca foi medido (`mudancas-externas` RF-04; `codebase/CONCERNS.md` C-14).
+
+## DoD do conjunto
+
+- [ ] `mudancas-externas` CA-01 a CA-04 e CA-07 a CA-11 passam.
+- [ ] CI verde na `main`.
+- [ ] Conferido no app: editar, criar, renomear e apagar arquivos fora do app com o workspace aberto.
+
+## Fases
+
+| # | Fase | Sub-issue | Branch | Status | Atualizado |
+|---|---|---|---|---|---|
+| 1 | Abrir rápido com 5.000 páginas | #12 | `feat/12-abrir-rapido-5000-paginas` | em desenvolvimento | 20/12/2026 |
+| 2 | Vigia de arquivos | #13 | — | não iniciada | — |
+
+### Fase 1 — Abrir rápido com 5.000 páginas
+
+- **Objetivo:** saber quanto tempo a abertura leva com 5.000 páginas e garantir até 3 s.
+- **Passos:**
+  - [x] Teste de desempenho que gera 5.000 páginas e mede a leitura; roda no CI em passo próprio, com o tempo no log
+  - [ ] Se passar de 3 s, otimizar a leitura
+  - [x] CA-09 e CA-10: o app só guarda o caminho do último workspace; teste `reabrir_rele_os_arquivos`
+  - [ ] CI verde e conferência no app com um workspace de 5.000 páginas
+- **Pronto quando:** `mudancas-externas` CA-07, CA-09 e CA-10 passam.
+
+### Fase 2 — Vigia de arquivos
+
+- **Objetivo:** refletir na tela, em até 2 s, o que mudou nos arquivos fora do app.
+- **Passos:**
+  - [ ] Observar `projetos/` com a biblioteca `notify` e avisar a interface
+  - [ ] Reler e atualizar a tela (tudo ou só o arquivo, conforme a medição da fase 1)
+  - [ ] Testes: página nova, alterada, apagada, renomeada e cabeçalho apagado
+- **Pronto quando:** `mudancas-externas` CA-01 a CA-04, CA-08 e CA-11 passam.
+
+## Propostas em aberto
+
+Nenhuma.

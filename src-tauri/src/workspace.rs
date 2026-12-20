@@ -662,6 +662,71 @@ mod testes {
         }
     }
 
+    /// `mudancas-externas` CA-09 e CA-10: o app não guarda nada sobre as páginas; abrir de novo
+    /// relê os arquivos e dá o mesmo resultado, e uma mudança no arquivo sempre vence.
+    #[test]
+    fn reabrir_rele_os_arquivos() {
+        let raiz = pasta_temporaria("reabrir");
+        std::fs::create_dir_all(raiz.join("projetos/video/tarefas")).unwrap();
+        std::fs::write(raiz.join("projetos/video/_projeto.md"), "---\nid: 01P\ntipo: primaria\n---\n").unwrap();
+        let tarefa = raiz.join("projetos/video/tarefas/Revisar.md");
+        std::fs::write(&tarefa, "---\nid: 01T\ntipo: tarefa\nprojeto: 01P\nstatus: A fazer\n---\n").unwrap();
+
+        let primeira = ler_workspace(&raiz).unwrap();
+        assert_eq!(primeira, ler_workspace(&raiz).unwrap());
+
+        std::fs::write(&tarefa, "---\nid: 01T\ntipo: tarefa\nprojeto: 01P\nstatus: Feito\n---\n").unwrap();
+        let depois = ler_workspace(&raiz).unwrap();
+        let status = depois.paginas.iter().find(|p| p.id == "01T").and_then(|p| p.status.clone());
+        assert_eq!(status.as_deref(), Some("Feito"));
+        std::fs::remove_dir_all(&raiz).unwrap();
+    }
+
+    /// Desempenho (AD-021, `mudancas-externas` CA-07): 5.000 páginas abertas em até 3 s.
+    /// Fica fora do `cargo test` comum; o CI roda em passo próprio, com o tempo no log:
+    /// `cargo test desempenho -- --ignored --nocapture`.
+    #[test]
+    #[ignore]
+    fn desempenho_abre_5000_paginas_em_ate_3_segundos() {
+        let raiz = pasta_temporaria("desempenho");
+        let corpo = "Texto de exemplo da página, com algumas palavras para ocupar espaço.\n".repeat(20);
+        // 20 projetos × (1 primária + 9 partes + 240 tarefas) = 5.000 páginas.
+        for p in 0..20 {
+            let pasta = raiz.join(format!("projetos/Projeto {p:02}"));
+            std::fs::create_dir_all(pasta.join("partes")).unwrap();
+            std::fs::create_dir_all(pasta.join("tarefas")).unwrap();
+            let primaria = format!("01P{p:023}");
+            let texto = format!("---\nid: {primaria}\ntipo: primaria\n---\n{corpo}");
+            std::fs::write(pasta.join("_projeto.md"), texto).unwrap();
+            for k in 0..9 {
+                let texto = format!(
+                    "---\nid: 01R{p:02}{k:021}\ntipo: parte\npai: {primaria}\nprojeto: {primaria}\n\
+                     colunas: [A fazer, Em andamento, Feito]\n---\n{corpo}"
+                );
+                std::fs::write(pasta.join(format!("partes/Parte {k}.md")), texto).unwrap();
+            }
+            for k in 0..240 {
+                let texto = format!(
+                    "---\nid: 01T{p:02}{k:021}\ntipo: tarefa\npai: 01R{p:02}{:021}\nprojeto: {primaria}\n\
+                     coluna: Em andamento\nstatus: Em andamento\nprazo: 2026-12-31\nprioridade: Alta\n\
+                     criado: 2026-12-01\ntags: [video, cliente]\n---\n{corpo}",
+                    k % 9
+                );
+                std::fs::write(pasta.join(format!("tarefas/Tarefa {k:03}.md")), texto).unwrap();
+            }
+        }
+
+        let inicio = std::time::Instant::now();
+        let ws = ler_workspace(&raiz).unwrap();
+        let tempo = inicio.elapsed();
+        std::fs::remove_dir_all(&raiz).unwrap();
+
+        println!("DESEMPENHO: 5.000 páginas lidas em {} ms", tempo.as_millis());
+        assert_eq!(ws.paginas.len(), 5000);
+        assert!(ws.avisos.is_empty(), "{:?}", ws.avisos.first());
+        assert!(tempo < std::time::Duration::from_secs(3), "levou {tempo:?}; o limite é 3 s (AD-021)");
+    }
+
     fn em_segundos(s: u64) -> Option<SystemTime> {
         Some(SystemTime::UNIX_EPOCH + std::time::Duration::from_secs(s))
     }
