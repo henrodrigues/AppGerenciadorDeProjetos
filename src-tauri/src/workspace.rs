@@ -689,8 +689,24 @@ mod testes {
     #[ignore]
     fn desempenho_abre_5000_paginas_em_ate_3_segundos() {
         let raiz = pasta_temporaria("desempenho");
+        gerar_5000_paginas(&raiz);
+
+        let inicio = std::time::Instant::now();
+        let ws = ler_workspace(&raiz).unwrap();
+        let tempo = inicio.elapsed();
+        std::fs::remove_dir_all(&raiz).unwrap();
+
+        println!("DESEMPENHO: 5.000 páginas lidas em {} ms", tempo.as_millis());
+        assert_eq!(ws.paginas.len(), 5000);
+        assert!(ws.avisos.is_empty(), "{:?}", ws.avisos.first());
+        assert!(tempo < std::time::Duration::from_secs(3), "levou {tempo:?}; o limite é 3 s (AD-021)");
+    }
+
+    /// Gera 20 projetos × (1 primária + 9 partes + 240 tarefas) = 5.000 páginas, com o mesmo
+    /// texto em todas. A tarefa `01T00000000000000000000000` fica em
+    /// `projetos/Projeto 00/tarefas/Tarefa 000.md`, com status "Em andamento".
+    fn gerar_5000_paginas(raiz: &Path) {
         let corpo = "Texto de exemplo da página, com algumas palavras para ocupar espaço.\n".repeat(20);
-        // 20 projetos × (1 primária + 9 partes + 240 tarefas) = 5.000 páginas.
         for p in 0..20 {
             let pasta = raiz.join(format!("projetos/Projeto {p:02}"));
             std::fs::create_dir_all(pasta.join("partes")).unwrap();
@@ -715,16 +731,94 @@ mod testes {
                 std::fs::write(pasta.join(format!("tarefas/Tarefa {k:03}.md")), texto).unwrap();
             }
         }
+    }
 
-        let inicio = std::time::Instant::now();
+    /// `mudancas-externas` CA-01 a CA-04 e CA-11: o que outro programa faz nos arquivos aparece
+    /// na releitura que a vigia dispara.
+    #[test]
+    fn mudancas_de_fora_aparecem_ao_reler() {
+        let raiz = pasta_temporaria("de-fora");
+        let video = raiz.join("projetos/video");
+        std::fs::create_dir_all(video.join("partes")).unwrap();
+        std::fs::create_dir_all(video.join("tarefas")).unwrap();
+        std::fs::write(video.join("_projeto.md"), "---\nid: 01P\ntipo: primaria\n---\n").unwrap();
+        std::fs::write(video.join("partes/Roteiro.md"), "---\nid: 01R\ntipo: parte\npai: 01P\nprojeto: 01P\n---\n").unwrap();
+        let tarefa = video.join("tarefas/Revisar.md");
+        let texto = "---\nid: 01T\ntipo: tarefa\npai: 01R\nprojeto: 01P\nstatus: A fazer\n---\nCorpo\n";
+        std::fs::write(&tarefa, texto).unwrap();
+        let pagina = |ws: &Workspace, id: &str| ws.paginas.iter().find(|p| p.id == id).map(|p| (p.caminho.clone(), p.status.clone(), p.pai.clone()));
+
+        // CA-01: página nova criada por outro programa aparece.
+        std::fs::write(video.join("tarefas/Nova.md"), "---\nid: 01N\ntipo: tarefa\npai: 01R\nprojeto: 01P\n---\n").unwrap();
         let ws = ler_workspace(&raiz).unwrap();
+        assert!(pagina(&ws, "01N").is_some());
+
+        // CA-02: status mudado de fora aparece.
+        std::fs::write(&tarefa, texto.replace("A fazer", "Feito")).unwrap();
+        let ws = ler_workspace(&raiz).unwrap();
+        assert_eq!(pagina(&ws, "01T").unwrap().1.as_deref(), Some("Feito"));
+
+        // CA-03: página apagada some.
+        std::fs::remove_file(video.join("tarefas/Nova.md")).unwrap();
+        let ws = ler_workspace(&raiz).unwrap();
+        assert!(pagina(&ws, "01N").is_none());
+        assert_eq!(ws.paginas.len(), 3);
+
+        // CA-04: renomeada continua a mesma página, ligada à mesma parte.
+        let renomeada = video.join("tarefas/Revisar roteiro final.md");
+        std::fs::rename(&tarefa, &renomeada).unwrap();
+        let ws = ler_workspace(&raiz).unwrap();
+        let (caminho, _, pai) = pagina(&ws, "01T").unwrap();
+        assert_eq!(caminho, "projetos/video/tarefas/Revisar roteiro final.md");
+        assert_eq!(pai.as_deref(), Some("01R"));
+        assert_eq!(ws.paginas.len(), 3);
+        assert!(ws.avisos.is_empty(), "{:?}", ws.avisos.first());
+
+        // CA-11: cabeçalho apagado vira arquivo com problema.
+        std::fs::write(&renomeada, "Corpo\n").unwrap();
+        let ws = ler_workspace(&raiz).unwrap();
+        assert!(pagina(&ws, "01T").is_none());
+        let aviso = ws.avisos.iter().find(|a| a.caminho.ends_with("Revisar roteiro final.md")).unwrap();
+        assert_eq!(aviso.tipo, TipoAviso::Problema);
+
+        std::fs::remove_dir_all(&raiz).unwrap();
+    }
+
+    /// Desempenho (AD-021, `mudancas-externas` CA-08): com 5.000 páginas abertas, uma mudança de
+    /// fora aparece em até 2 s, contando a vigia, a espera da rajada e a releitura completa.
+    #[test]
+    #[ignore]
+    fn desempenho_reflete_mudanca_em_ate_2_segundos() {
+        let raiz = pasta_temporaria("desempenho-vigia");
+        gerar_5000_paginas(&raiz);
+        let (tx, rx) = std::sync::mpsc::channel();
+        let raiz_vigiada = raiz.clone();
+        let vigia = crate::vigia::vigiar(&raiz, move || {
+            let _ = tx.send(ler_workspace(&raiz_vigiada));
+        })
+        .unwrap();
+
+        let tarefa = raiz.join("projetos/Projeto 00/tarefas/Tarefa 000.md");
+        let texto = std::fs::read_to_string(&tarefa).unwrap().replacen("status: Em andamento", "status: Feito", 1);
+        let inicio = std::time::Instant::now();
+        std::fs::write(&tarefa, texto).unwrap();
+
+        let limite = std::time::Duration::from_secs(2);
+        let mut refletiu = false;
+        while let Ok(ws) = rx.recv_timeout(limite.saturating_sub(inicio.elapsed())) {
+            let ws = ws.unwrap();
+            let status = ws.paginas.iter().find(|p| p.id == "01T00000000000000000000000").and_then(|p| p.status.clone());
+            if status.as_deref() == Some("Feito") {
+                refletiu = true;
+                break;
+            }
+        }
         let tempo = inicio.elapsed();
+        drop(vigia);
         std::fs::remove_dir_all(&raiz).unwrap();
 
-        println!("DESEMPENHO: 5.000 páginas lidas em {} ms", tempo.as_millis());
-        assert_eq!(ws.paginas.len(), 5000);
-        assert!(ws.avisos.is_empty(), "{:?}", ws.avisos.first());
-        assert!(tempo < std::time::Duration::from_secs(3), "levou {tempo:?}; o limite é 3 s (AD-021)");
+        println!("DESEMPENHO: mudança refletida em {} ms com 5.000 páginas", tempo.as_millis());
+        assert!(refletiu && tempo < limite, "levou {tempo:?}; o limite é 2 s (AD-021)");
     }
 
     fn em_segundos(s: u64) -> Option<SystemTime> {

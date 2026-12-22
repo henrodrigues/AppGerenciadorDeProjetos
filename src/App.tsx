@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
 import { ask, open } from "@tauri-apps/plugin-dialog";
 import type { Aviso, Conversao, EstadoPasta, TipoAviso, Visao, Workspace } from "./types";
 import Teia from "./views/Teia";
@@ -76,15 +77,32 @@ export default function App() {
         if (!(await confirmarPreparo(raiz))) return;
         await invoke("preparar_workspace", { raiz });
       }
-      const dados = await invoke<Workspace>("ler_workspace", { raiz });
-      setAberto({ raiz, ...dados });
-      setErro(null);
+      await reler(raiz);
       localStorage.setItem(CHAVE_ULTIMO, raiz);
       setUltimo(raiz);
+      // Sem a vigia o workspace ainda abre; só não se atualiza sozinho.
+      invoke("vigiar_workspace", { raiz }).catch((e) => console.warn("vigia de arquivos:", e));
     } catch (e) {
       setErro(String(e));
     }
   }
+
+  /** Lê as páginas de novo; vale o que está nos arquivos (AD-002). */
+  async function reler(raiz: string) {
+    const dados = await invoke<Workspace>("ler_workspace", { raiz });
+    setAberto({ raiz, ...dados });
+    setErro(null);
+  }
+
+  // Mudanças feitas fora do app aparecem sem reabrir o workspace (mudancas-externas RF-01).
+  const raizAberta = aberto?.raiz;
+  useEffect(() => {
+    if (!raizAberta) return;
+    const parar = listen<string>("workspace-mudou", (evento) => {
+      if (evento.payload === raizAberta) reler(raizAberta).catch((e) => setErro(String(e)));
+    });
+    return () => void parar.then((f) => f());
+  }, [raizAberta]);
 
   /** Converte um arquivo sem cabeçalho em página, só depois da confirmação (AD-038). */
   async function converter(aviso: Aviso, tipo: Conversao["tipo"]) {

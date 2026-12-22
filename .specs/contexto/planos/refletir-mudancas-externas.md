@@ -28,8 +28,8 @@ Com um workspace aberto, o app percebe sozinho quando um arquivo de página é c
 
 | # | Fase | Sub-issue | Branch | Status | Atualizado |
 |---|---|---|---|---|---|
-| 1 | Abrir rápido com 5.000 páginas | #12 | `feat/12-abrir-rapido-5000-paginas` | em desenvolvimento | 22/12/2026 |
-| 2 | Vigia de arquivos | #13 | — | não iniciada | — |
+| 1 | Abrir rápido com 5.000 páginas | #12 | `feat/12-abrir-rapido-5000-paginas` | concluída (PR #14) | 22/12/2026 |
+| 2 | Vigia de arquivos | #13 | `feat/13-vigia-de-arquivos` | em desenvolvimento | 22/12/2026 |
 
 ### Fase 1 — Abrir rápido com 5.000 páginas
 
@@ -45,9 +45,10 @@ Com um workspace aberto, o app percebe sozinho quando um arquivo de página é c
 
 - **Objetivo:** refletir na tela, em até 2 s, o que mudou nos arquivos fora do app.
 - **Passos:**
-  - [ ] Observar `projetos/` com a biblioteca `notify` e avisar a interface
-  - [ ] Reler e atualizar a tela (tudo ou só o arquivo, conforme a medição da fase 1)
-  - [ ] Testes: página nova, alterada, apagada, renomeada e cabeçalho apagado
+  - [x] Observar `projetos/` com a biblioteca `notify` e avisar a interface (espera 300 ms sem mudanças antes de avisar)
+  - [x] Reler e atualizar a tela: relê tudo, como permitiu a medição da fase 1
+  - [ ] Testes: página nova, alterada, apagada, renomeada e cabeçalho apagado; mudança refletida em até 2 s com 5.000 páginas (CI)
+  - [ ] CI verde e conferência no app
 - **Pronto quando:** `mudancas-externas` CA-01 a CA-04, CA-08 e CA-11 passam.
 
 ## Propostas em aberto
