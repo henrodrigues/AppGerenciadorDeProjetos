@@ -6,7 +6,7 @@
 | Issue pai | #11 |
 | Status | em desenvolvimento |
 | Criado em | 20/12/2026 |
-| Última atualização | 20/12/2026 |
+| Última atualização | 22/12/2026 |
 | Pesquisa / spec | `.specs/features/mudancas-externas/spec.md` |
 
 ## Objetivo
@@ -28,7 +28,7 @@ Com um workspace aberto, o app percebe sozinho quando um arquivo de página é c
 
 | # | Fase | Sub-issue | Branch | Status | Atualizado |
 |---|---|---|---|---|---|
-| 1 | Abrir rápido com 5.000 páginas | #12 | `feat/12-abrir-rapido-5000-paginas` | em desenvolvimento | 20/12/2026 |
+| 1 | Abrir rápido com 5.000 páginas | #12 | `feat/12-abrir-rapido-5000-paginas` | em desenvolvimento | 22/12/2026 |
 | 2 | Vigia de arquivos | #13 | — | não iniciada | — |
 
 ### Fase 1 — Abrir rápido com 5.000 páginas
@@ -36,9 +36,9 @@ Com um workspace aberto, o app percebe sozinho quando um arquivo de página é c
 - **Objetivo:** saber quanto tempo a abertura leva com 5.000 páginas e garantir até 3 s.
 - **Passos:**
   - [x] Teste de desempenho que gera 5.000 páginas e mede a leitura; roda no CI em passo próprio, com o tempo no log
-  - [ ] Se passar de 3 s, otimizar a leitura
+  - [x] Medição no CI (PR #14): 5.000 páginas lidas em 661 ms, em build de depuração; não precisa otimizar, e a fase 2 pode reler tudo a cada mudança
   - [x] CA-09 e CA-10: o app só guarda o caminho do último workspace; teste `reabrir_rele_os_arquivos`
-  - [ ] CI verde e conferência no app com um workspace de 5.000 páginas
+  - [x] CI verde e conferência no app com um workspace de 5.000 páginas (22/12/2026: abriu rápido)
 - **Pronto quando:** `mudancas-externas` CA-07, CA-09 e CA-10 passam.
 
 ### Fase 2 — Vigia de arquivos
