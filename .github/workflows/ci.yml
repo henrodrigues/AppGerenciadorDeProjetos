@@ -23,6 +23,9 @@ jobs:
       - name: Testes do núcleo
         run: cargo test
         working-directory: src-tauri
+      - name: Desempenho (5.000 páginas, AD-021)
+        run: cargo test desempenho -- --ignored --nocapture
+        working-directory: src-tauri
       - name: Gerar instalador
         run: npm run tauri build
       - uses: actions/upload-artifact@v4

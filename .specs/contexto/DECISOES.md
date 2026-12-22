@@ -22,3 +22,10 @@ Issue #1 · plano: [planos/completar-a-etapa-1.md](planos/completar-a-etapa-1.md
 - **Commits:** só com pedido explícito do responsável _(13/12/2026 · Fase 1)_
 - **Merge:** PRs das fases são mesclados com commit de merge (sem squash), para o gráfico do git mostrar cada branch saindo da `main` e voltando; os PRs #6 a #8, já mesclados em squash, ficam como estão _(19/12/2026 · Fase 4)_
 - **Histórico inicial:** o "first commit" local foi desfeito antes do primeiro push; a `main` começa só com o commit original `8381581` _(13/12/2026 · Fase 1)_
+
+## Refletir mudanças externas
+Issue #11 · plano: [planos/refletir-mudancas-externas.md](planos/refletir-mudancas-externas.md) · última atualização: 20/12/2026
+
+- **Escopo e fases:** 2 fases — abrir rápido com 5.000 páginas, depois vigia de arquivos; a medição da fase 1 decide se a fase 2 relê tudo ou só o arquivo alterado _(20/12/2026 · Planejamento)_
+- **Editor fora:** RF-03 (página aberta no editor alterada fora do app; CA-05, CA-06) vai para a atividade do editor _(20/12/2026 · Planejamento)_
+- **Índice:** sem banco de dados por enquanto; o índice SQLite só entra se a medição mostrar necessidade _(20/12/2026 · Planejamento)_
