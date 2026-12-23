@@ -10,6 +10,7 @@ import Kanban from "./views/Kanban";
 import Arquivos from "./views/Arquivos";
 import Inicio from "./views/Inicio";
 import Avisos from "./views/Avisos";
+import CriarProjeto from "./views/CriarProjeto";
 
 const NAV: { id: Visao; rotulo: string }[] = [
   { id: "teia", rotulo: "Teia" },
@@ -62,11 +63,19 @@ function descreverConversao(aviso: Aviso, c: Conversao, paginas: Workspace["pagi
   return `${tipo} do projeto "${projeto}", ligada à página primária`;
 }
 
+/** Data de hoje no fuso do computador, no formato do cabeçalho (AAAA-MM-DD). */
+function hoje(): string {
+  const d = new Date();
+  const dois = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${dois(d.getMonth() + 1)}-${dois(d.getDate())}`;
+}
+
 export default function App() {
   const [visao, setVisao] = useState<Visao>("teia");
   const [aberto, setAberto] = useState<({ raiz: string } & Workspace) | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [verAvisos, setVerAvisos] = useState(false);
+  const [criando, setCriando] = useState(false);
   const [ultimo, setUltimo] = useState(() => localStorage.getItem(CHAVE_ULTIMO));
 
   async function carregar(raiz: string) {
@@ -124,6 +133,32 @@ export default function App() {
     }
   }
 
+  /** Cria um projeto pelo painel "Criar novo"; devolve a mensagem de erro, ou null (criar-projeto). */
+  async function criarProjeto(nome: string, propriedades: string[]): Promise<string | null> {
+    if (!aberto) return null;
+    const raiz = aberto.raiz;
+    try {
+      if ((await invoke<EstadoPasta>("verificar_pasta", { raiz })) === "sem_estrutura") {
+        // A pasta projetos sumiu: perguntar antes de criá-la (RF-07, AD-012).
+        const criar = await ask("A pasta projetos não existe neste workspace. Criar a pasta agora?", {
+          title: "Criar projeto",
+          kind: "warning",
+          okLabel: "Criar",
+          cancelLabel: "Cancelar",
+        });
+        if (!criar) return "Nada foi criado: a pasta projetos não existe.";
+        await invoke("preparar_workspace", { raiz });
+        invoke("vigiar_workspace", { raiz }).catch((e) => console.warn("vigia de arquivos:", e));
+      }
+      await invoke<string>("criar_projeto", { raiz, nome, propriedades, criado: hoje() });
+      await reler(raiz); // aparece na hora, sem esperar a vigia (RF-06)
+      setCriando(false);
+      return null;
+    } catch (e) {
+      return String(e);
+    }
+  }
+
   async function escolherPasta() {
     const pasta = await open({ directory: true, title: "Abrir workspace" });
     if (typeof pasta === "string") await carregar(pasta);
@@ -147,6 +182,11 @@ export default function App() {
           <span className="topo-info">Nenhum workspace aberto</span>
         )}
         {aberto && (
+          <button type="button" className="botao botao-principal" onClick={() => setCriando(true)} disabled={criando}>
+            Criar novo
+          </button>
+        )}
+        {aberto && (
           <button type="button" className="botao" onClick={() => void escolherPasta()}>
             Abrir pasta…
           </button>
@@ -161,6 +201,7 @@ export default function App() {
         />
       ) : (
         <>
+          {criando && <CriarProjeto onCriar={criarProjeto} onCancelar={() => setCriando(false)} />}
           {verAvisos && (
             <Avisos avisos={aberto.avisos} onConverter={(a, tipo) => void converter(a, tipo)} onFechar={() => setVerAvisos(false)} />
           )}

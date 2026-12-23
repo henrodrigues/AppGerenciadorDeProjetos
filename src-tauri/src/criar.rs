@@ -1,0 +1,209 @@
+//! Criar projeto (`criar-projeto` RF-03 a RF-05): pasta do projeto em `projetos/`, com a
+//! página primária `_projeto.md` e as subpastas `partes/` e `tarefas/`.
+
+use std::path::Path;
+
+/// Propriedades que o painel "Criar novo" oferece como colunas da base, na ordem em que
+/// aparecem (AD-043).
+pub const PROPRIEDADES_DA_BASE: [&str; 5] = ["status", "prioridade", "prazo", "tags", "criado"];
+
+/// Caracteres que o Windows não aceita em nomes de arquivo e pasta (AD-033).
+const PROIBIDOS: [char; 9] = ['\\', '/', ':', '*', '?', '"', '<', '>', '|'];
+
+/// Nomes que o Windows reserva para dispositivos, mesmo com extensão.
+const RESERVADOS: [&str; 22] = [
+    "CON", "PRN", "AUX", "NUL", "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9", "LPT1",
+    "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9",
+];
+
+/// Regra do nome (AD-033): o nome exato, sem os caracteres proibidos no Windows. Espaços
+/// repetidos viram um só, e o Windows não aceita ponto nem espaço no fim.
+/// Regra isolada aqui de propósito: as decisões podem mudar nos testes (AD-032).
+pub fn nome_de_pasta(nome: &str) -> Result<String, String> {
+    let limpo: String = nome.chars().filter(|c| !PROIBIDOS.contains(c) && !c.is_control()).collect();
+    let limpo = limpo.split_whitespace().collect::<Vec<_>>().join(" ");
+    let limpo = limpo.trim_end_matches(['.', ' ']).to_string();
+    if limpo.is_empty() {
+        return Err(if nome.trim().is_empty() {
+            "Dê um nome ao projeto.".to_string()
+        } else {
+            "O nome só tem caracteres que o Windows não aceita em pastas.".to_string()
+        });
+    }
+    let base = limpo.split('.').next().unwrap_or("").trim().to_uppercase();
+    if RESERVADOS.contains(&base.as_str()) {
+        return Err(format!("\"{limpo}\" é um nome reservado do Windows; escolha outro."));
+    }
+    Ok(limpo)
+}
+
+/// Cria o projeto e devolve o caminho de `_projeto.md`, relativo à raiz. `criado` é a data
+/// de hoje (`AAAA-MM-DD`), informada pela interface, que conhece o fuso do usuário.
+/// Se algo falhar no meio, a pasta nova é apagada: ou o projeto nasce inteiro, ou nada muda.
+pub fn criar_projeto(raiz: &Path, nome: &str, propriedades: &[String], criado: &str) -> Result<String, String> {
+    let pasta = nome_de_pasta(nome)?;
+    let projetos = raiz.join("projetos");
+    if !projetos.is_dir() {
+        return Err("A pasta projetos não existe neste workspace.".into());
+    }
+    if !data_valida(criado) {
+        return Err(format!("data de criação inválida: {criado}"));
+    }
+    if let Some(p) = propriedades.iter().find(|p| !PROPRIEDADES_DA_BASE.contains(&p.as_str())) {
+        return Err(format!("propriedade desconhecida: {p}"));
+    }
+    let escolhidas: Vec<&str> =
+        PROPRIEDADES_DA_BASE.into_iter().filter(|p| propriedades.iter().any(|e| e == p)).collect();
+
+    // Nome repetido ganha sufixo -2, -3… (AD-014).
+    let mut nome_final = pasta.clone();
+    let mut n = 2;
+    while projetos.join(&nome_final).exists() {
+        nome_final = format!("{pasta}-{n}");
+        n += 1;
+    }
+    let dir = projetos.join(&nome_final);
+    std::fs::create_dir(&dir).map_err(|e| format!("não foi possível criar a pasta do projeto: {e}"))?;
+
+    let id = ulid::Ulid::new().to_string();
+    let texto = format!(
+        "---\nid: {id}\ntipo: primaria\ncriado: {criado}\npropriedades: [{}]\n---\n",
+        escolhidas.join(", ")
+    );
+    let resultado = std::fs::create_dir(dir.join("partes"))
+        .and_then(|_| std::fs::create_dir(dir.join("tarefas")))
+        .and_then(|_| std::fs::write(dir.join("_projeto.md"), texto));
+    if let Err(e) = resultado {
+        let _ = std::fs::remove_dir_all(&dir);
+        return Err(format!("não foi possível criar o projeto: {e}"));
+    }
+    Ok(format!("projetos/{nome_final}/_projeto.md"))
+}
+
+fn data_valida(data: &str) -> bool {
+    let b = data.as_bytes();
+    b.len() == 10
+        && b.iter().enumerate().all(|(i, c)| if i == 4 || i == 7 { *c == b'-' } else { c.is_ascii_digit() })
+}
+
+#[cfg(test)]
+mod testes {
+    use super::*;
+    use crate::workspace::{TipoPagina, ler_workspace};
+
+    fn workspace_vazio(nome: &str) -> std::path::PathBuf {
+        let raiz = std::env::temp_dir().join(format!("teia-teste-criar-{nome}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&raiz);
+        std::fs::create_dir_all(raiz.join("projetos")).unwrap();
+        raiz
+    }
+
+    fn padrao() -> Vec<String> {
+        ["status", "prioridade", "prazo", "tags"].map(String::from).to_vec()
+    }
+
+    /// CA-03, CA-04, CA-05 e CA-13.
+    #[test]
+    fn cria_pasta_primaria_e_subpastas() {
+        let raiz = workspace_vazio("cria");
+        let caminho = criar_projeto(&raiz, "Vídeo institucional", &padrao(), "2026-12-23").unwrap();
+        assert_eq!(caminho, "projetos/Vídeo institucional/_projeto.md");
+
+        let dir = raiz.join("projetos/Vídeo institucional");
+        assert!(dir.join("partes").is_dir() && dir.join("tarefas").is_dir());
+        let texto = std::fs::read_to_string(dir.join("_projeto.md")).unwrap();
+        assert!(texto.contains("\ntipo: primaria\n"));
+        assert!(texto.contains("\ncriado: 2026-12-23\n"));
+        assert!(texto.contains("\npropriedades: [status, prioridade, prazo, tags]\n"));
+        assert!(!texto.contains("pai:") && !texto.contains("projeto:"));
+
+        let ws = ler_workspace(&raiz).unwrap();
+        std::fs::remove_dir_all(&raiz).unwrap();
+        assert!(ws.avisos.is_empty(), "{:?}", ws.avisos.first());
+        let p = &ws.paginas[0];
+        assert_eq!((p.titulo.as_str(), p.tipo), ("Vídeo institucional", TipoPagina::Primaria));
+        assert_eq!(p.projeto, p.id);
+        assert_eq!(p.criado.as_deref(), Some("2026-12-23"));
+        assert_eq!(p.propriedades.as_deref(), Some(&padrao()[..]));
+    }
+
+    /// CA-13: só as propriedades marcadas, sempre na ordem do painel.
+    #[test]
+    fn grava_so_as_propriedades_marcadas() {
+        let raiz = workspace_vazio("propriedades");
+        let marcadas = ["prazo", "status"].map(String::from);
+        criar_projeto(&raiz, "A", &marcadas, "2026-12-23").unwrap();
+        criar_projeto(&raiz, "B", &[], "2026-12-23").unwrap();
+        let a = std::fs::read_to_string(raiz.join("projetos/A/_projeto.md")).unwrap();
+        let b = std::fs::read_to_string(raiz.join("projetos/B/_projeto.md")).unwrap();
+        let invalida = criar_projeto(&raiz, "C", &["id".to_string()], "2026-12-23");
+        let ws = ler_workspace(&raiz).unwrap();
+        std::fs::remove_dir_all(&raiz).unwrap();
+
+        assert!(a.contains("\npropriedades: [status, prazo]\n"));
+        assert!(b.contains("\npropriedades: []\n"));
+        assert!(invalida.is_err());
+        assert_eq!(ws.paginas.len(), 2);
+    }
+
+    /// CA-06 e CA-09: nome repetido ganha sufixo, e cada projeto tem `id` próprio.
+    #[test]
+    fn nome_repetido_ganha_sufixo() {
+        let raiz = workspace_vazio("repetido");
+        let um = criar_projeto(&raiz, "Vídeo institucional", &padrao(), "2026-12-23").unwrap();
+        let dois = criar_projeto(&raiz, "Vídeo institucional", &padrao(), "2026-12-23").unwrap();
+        let tres = criar_projeto(&raiz, "vídeo institucional", &padrao(), "2026-12-23").unwrap();
+        let ws = ler_workspace(&raiz).unwrap();
+        std::fs::remove_dir_all(&raiz).unwrap();
+
+        assert_eq!(um, "projetos/Vídeo institucional/_projeto.md");
+        assert_eq!(dois, "projetos/Vídeo institucional-2/_projeto.md");
+        // O Windows não diferencia maiúsculas de minúsculas nos nomes de pasta.
+        if cfg!(windows) {
+            assert_eq!(tres, "projetos/vídeo institucional-3/_projeto.md");
+        }
+        assert_eq!(ws.paginas.len(), 3);
+        assert!(ws.avisos.is_empty(), "ids repetidos: {:?}", ws.avisos.first());
+    }
+
+    /// CA-12 e CA-10: caracteres proibidos saem; nome vazio não cria nada.
+    #[test]
+    fn regra_do_nome() {
+        assert_eq!(nome_de_pasta("Roteiro: versão 2").unwrap(), "Roteiro versão 2");
+        assert_eq!(nome_de_pasta("  a/b\\c*d?e\"f<g>h|i  ").unwrap(), "abcdefghi");
+        assert_eq!(nome_de_pasta("Fim com ponto...").unwrap(), "Fim com ponto");
+        assert_eq!(nome_de_pasta("Versão 1.2").unwrap(), "Versão 1.2");
+        assert!(nome_de_pasta("").is_err());
+        assert!(nome_de_pasta("   ").is_err());
+        assert!(nome_de_pasta("???").is_err());
+        assert!(nome_de_pasta("con").is_err());
+        assert!(nome_de_pasta("LPT1.txt").is_err());
+        assert_eq!(nome_de_pasta("Console").unwrap(), "Console");
+
+        let raiz = workspace_vazio("vazio");
+        assert!(criar_projeto(&raiz, "  ", &padrao(), "2026-12-23").is_err());
+        let vazia = std::fs::read_dir(raiz.join("projetos")).unwrap().next().is_none();
+        std::fs::remove_dir_all(&raiz).unwrap();
+        assert!(vazia);
+    }
+
+    /// CA-08: sem `projetos/`, nada é criado; a interface pergunta antes de preparar a pasta.
+    #[test]
+    fn sem_pasta_projetos_nao_cria_nada() {
+        let raiz = workspace_vazio("sem-projetos");
+        std::fs::remove_dir(raiz.join("projetos")).unwrap();
+        let resultado = criar_projeto(&raiz, "Vídeo", &padrao(), "2026-12-23");
+        let vazia = std::fs::read_dir(&raiz).unwrap().next().is_none();
+        std::fs::remove_dir_all(&raiz).unwrap();
+        assert!(resultado.is_err());
+        assert!(vazia);
+    }
+
+    #[test]
+    fn data_precisa_ser_aaaa_mm_dd() {
+        assert!(data_valida("2026-12-23"));
+        assert!(!data_valida("23/12/2026"));
+        assert!(!data_valida("2026-1-2"));
+        assert!(!data_valida("2026-12-23\nid: x"));
+    }
+}

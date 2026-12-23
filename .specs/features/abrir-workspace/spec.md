@@ -3,7 +3,7 @@
 ## Contexto
 O Teia trabalha sobre uma pasta comum do computador, aberta como workspace, do mesmo jeito que o VS Code abre uma pasta (`docs/ESPECIFICACAO.md:7`). Tudo o que o app mostra vem dessa pasta. Sem abrir um workspace, nenhuma outra funcionalidade tem dados.
 
-Status: parcial. RF-01, RF-02, RF-03 e RF-05 existem na pasta de trabalho, ainda sem commit (`src/App.tsx:28-43`, `src/views/Inicio.tsx`). Faltam RF-04 (criar a estrutura) e RF-06 verificado.
+Status: existente. RF-01 a RF-06 implementados e versionados (PRs #6 e #8, atividade "Completar a Etapa 1").
 
 ## Usuários envolvidos
 Usuário único, dono do workspace.

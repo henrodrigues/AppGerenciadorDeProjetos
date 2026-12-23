@@ -5,7 +5,7 @@ Criado em 2026-12-12 pelo spec-writer. Ordenado por prioridade. Quando uma pergu
 | Prioridade | Em aberto | Respondidas |
 |---|---|---|
 | Bloqueante | — | Q-001 a Q-008, Q-030 a Q-034 |
-| Importante | Q-037, Q-038 | Q-009 a Q-021, Q-035, Q-036 |
+| Importante | Q-037 | Q-009 a Q-021, Q-035, Q-036, Q-038, Q-039 |
 | Pode esperar | Q-023, Q-024, Q-025, Q-026, Q-028, Q-029 | Q-022, Q-027 |
 
 Rodada 2 (2026-12-12): Q-030 a Q-036 surgiram das respostas da rodada 1. As decisões podem mudar durante os testes (AD-032).
@@ -479,6 +479,8 @@ Rodada 2 (2026-12-12): Q-030 a Q-036 surgiram das respostas da rodada 1. As deci
 ---
 
 ## Q-038 — Pasta de projeto copiada inteira
+
+**✅ Respondida em 2026-12-23 → AD-042:** Manter como está (opção 2), por enquanto: o responsável não precisa duplicar projetos agora. O app não consegue impedir a cópia feita no Windows.
 
 - **Prioridade:** importante
 - **Rótulo:** Cópia projeto
