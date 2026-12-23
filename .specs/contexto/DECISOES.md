@@ -28,6 +28,7 @@ Issue #17 · plano: [planos/criar-projeto.md](planos/criar-projeto.md) · últim
 
 - **Ordem das atividades:** criar projeto, depois editor de página, depois base de dados, na ordem escolhida pela IA a pedido do responsável _(23/12/2026 · Planejamento)_
 - **Escopo e fases:** uma fase só, numa issue sem sub-issues; inclui atualizar a tabela de funcionalidades do roadmap _(23/12/2026 · Planejamento)_
+- **Fechamento:** com uma fase só, a atividade é marcada como resolvida no próprio PR da fase, sem PR separado de fechamento _(23/12/2026 · Fase 1)_
 
 ## Refletir mudanças externas
 Issue #11 · plano: [planos/refletir-mudancas-externas.md](planos/refletir-mudancas-externas.md) · última atualização: 23/12/2026

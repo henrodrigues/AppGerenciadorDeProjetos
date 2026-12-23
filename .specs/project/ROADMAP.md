@@ -25,7 +25,7 @@ Status: `existente` (pronto e commitado), `parcial` (em andamento ou sem commit)
 | [abrir-workspace](../features/abrir-workspace/spec.md) | Tela inicial; escolher uma pasta como workspace e preparar a estrutura | — | existente (PRs #6 e #8) |
 | [leitura-de-paginas](../features/leitura-de-paginas/spec.md) | Encontrar as páginas, ler suas propriedades e converter arquivos soltos | abrir-workspace | existente, menos listas de valores (AD-010, AD-039) |
 | [mudancas-externas](../features/mudancas-externas/spec.md) | Refletir mudanças feitas fora do app; abrir rápido | leitura-de-paginas | existente, menos RF-03, que vai com o editor (PRs #14 e #15) |
-| [criar-projeto](../features/criar-projeto/spec.md) | Botão "Criar novo" com painel de perguntas cria projeto e página primária | leitura-de-paginas | parcial (atividade "Criar projeto", #17) |
+| [criar-projeto](../features/criar-projeto/spec.md) | Botão "Criar novo" com painel de perguntas cria projeto e página primária | leitura-de-paginas | existente (PR #18) |
 | [editor-de-pagina](../features/editor-de-pagina/spec.md) | Editar conteúdo em blocos e propriedades | leitura-de-paginas | planejada |
 | [base-de-dados](../features/base-de-dados/spec.md) | Grade de partes e tarefas isoladas na página primária | criar-projeto, editor-de-pagina | planejada |
 

@@ -5,7 +5,7 @@ Todo projeto nasce de uma página primária, que fica no centro da teia e guarda
 
 Criar uma nova base de dados é criar um novo projeto, já que cada projeto tem uma única base (AD-035).
 
-Status: em desenvolvimento (atividade "Criar projeto", #17).
+Status: existente (atividade "Criar projeto", PR #18).
 
 ## Usuários envolvidos
 Usuário único.
