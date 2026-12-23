@@ -50,10 +50,17 @@ export interface Conversao {
   escolher_tipo?: boolean;
 }
 
-/** Resultado do comando `ler_workspace` (ver src-tauri/src/workspace.rs). */
+/** Listas de valores de status e prioridade, em .app/listas.yaml (AD-010, AD-045). */
+export interface Listas {
+  status: string[];
+  prioridade: string[];
+}
+
+/** Resultado do comando `ler_workspace` (ver src-tauri/src/workspace.rs e lib.rs). */
 export interface Workspace {
   paginas: Pagina[];
   avisos: Aviso[];
+  listas: Listas;
 }
 
 export type Visao = "teia" | "pagina" | "base" | "kanban" | "arquivos";

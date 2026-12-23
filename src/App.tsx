@@ -222,7 +222,14 @@ export default function App() {
               {visao === "teia" && <Teia />}
               {visao === "base" && <BaseDados />}
               {visao === "kanban" && <Kanban />}
-              {visao === "pagina" && <Pagina />}
+              {visao === "pagina" && (
+                <Pagina
+                  raiz={aberto.raiz}
+                  paginas={aberto.paginas}
+                  listas={aberto.listas}
+                  onMudou={() => reler(aberto.raiz).catch((e) => setErro(String(e)))}
+                />
+              )}
               {visao === "arquivos" && <Arquivos />}
             </main>
           </div>
