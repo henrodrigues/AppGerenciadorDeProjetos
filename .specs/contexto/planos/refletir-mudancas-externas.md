@@ -4,7 +4,7 @@
 |---|---|
 | Slug | `refletir-mudancas-externas` |
 | Issue pai | #11 |
-| Status | em desenvolvimento |
+| Status | resolvida |
 | Criado em | 20/12/2026 |
 | Última atualização | 23/12/2026 |
 | Pesquisa / spec | `.specs/features/mudancas-externas/spec.md` |
@@ -20,16 +20,16 @@ Com um workspace aberto, o app percebe sozinho quando um arquivo de página é c
 
 ## DoD do conjunto
 
-- [ ] `mudancas-externas` CA-01 a CA-04 e CA-07 a CA-11 passam.
-- [ ] CI verde na `main`.
-- [ ] Conferido no app: editar, criar, renomear e apagar arquivos fora do app com o workspace aberto.
+- [x] `mudancas-externas` CA-01 a CA-04 e CA-07 a CA-11 passam.
+- [x] CI verde na `main`.
+- [x] Conferido no app: editar, criar, renomear e apagar arquivos fora do app com o workspace aberto (criar e apagar no app; editar e renomear pelos testes automáticos CA-02 e CA-04).
 
 ## Fases
 
 | # | Fase | Sub-issue | Branch | Status | Atualizado |
 |---|---|---|---|---|---|
 | 1 | Abrir rápido com 5.000 páginas | #12 | `feat/12-abrir-rapido-5000-paginas` | concluída (PR #14) | 22/12/2026 |
-| 2 | Vigia de arquivos | #13 | `feat/13-vigia-de-arquivos` | em desenvolvimento | 23/12/2026 |
+| 2 | Vigia de arquivos | #13 | `feat/13-vigia-de-arquivos` | concluída (PR #15) | 23/12/2026 |
 
 ### Fase 1 — Abrir rápido com 5.000 páginas
 
@@ -50,6 +50,10 @@ Com um workspace aberto, o app percebe sozinho quando um arquivo de página é c
   - [x] Testes: página nova, alterada, apagada, renomeada e cabeçalho apagado; mudança refletida em até 2 s com 5.000 páginas (CI do PR #15: 1.015 ms, em build de depuração)
   - [x] CI verde e conferência no app (23/12/2026: página nova, apagada, arquivo com problema e foto ignorada)
 - **Pronto quando:** `mudancas-externas` CA-01 a CA-04, CA-08 e CA-11 passam.
+
+## Validação
+
+- Validada pelo responsável em 23/12/2026: P1 e P2 resolvidos. Abrir 5.000 páginas leva 528 ms e refletir uma mudança leva 1.015 ms (CI do PR #15, build de depuração). Editar e renomear ficam aceitos pelos testes automáticos até as telas mostrarem os campos das páginas. RF-03 (CA-05, CA-06) fica para a atividade do editor.
 
 ## Propostas em aberto
 

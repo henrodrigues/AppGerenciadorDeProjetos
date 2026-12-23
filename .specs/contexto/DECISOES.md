@@ -24,8 +24,9 @@ Issue #1 · plano: [planos/completar-a-etapa-1.md](planos/completar-a-etapa-1.md
 - **Histórico inicial:** o "first commit" local foi desfeito antes do primeiro push; a `main` começa só com o commit original `8381581` _(13/12/2026 · Fase 1)_
 
 ## Refletir mudanças externas
-Issue #11 · plano: [planos/refletir-mudancas-externas.md](planos/refletir-mudancas-externas.md) · última atualização: 20/12/2026
+Issue #11 · plano: [planos/refletir-mudancas-externas.md](planos/refletir-mudancas-externas.md) · última atualização: 23/12/2026
 
 - **Escopo e fases:** 2 fases — abrir rápido com 5.000 páginas, depois vigia de arquivos; a medição da fase 1 decide se a fase 2 relê tudo ou só o arquivo alterado _(20/12/2026 · Planejamento)_
 - **Editor fora:** RF-03 (página aberta no editor alterada fora do app; CA-05, CA-06) vai para a atividade do editor _(20/12/2026 · Planejamento)_
 - **Índice:** sem banco de dados por enquanto; o índice SQLite só entra se a medição mostrar necessidade _(20/12/2026 · Planejamento)_
+- **Validação:** editar e renomear fora do app são aceitos pelos testes automáticos (CA-02, CA-04), porque as telas ainda não mostram os campos das páginas; a conferência visual fica para quando as telas existirem _(23/12/2026 · Fase 2)_

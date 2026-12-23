@@ -3,7 +3,7 @@
 ## Contexto
 Os arquivos são a fonte da verdade e podem ser editados fora do app (AD-002). O app precisa perceber essas mudanças sozinho e atualizar tudo (`docs/ESPECIFICACAO.md:82`). Também precisa abrir workspaces grandes rápido, sem depender de dados próprios que possam ficar desatualizados (AD-007).
 
-Status: planejada.
+Status: parcial. RF-01, RF-02 e RF-04 implementados e testados (atividade "Refletir mudanças externas", PRs #14 e #15: `src-tauri/src/vigia.rs`). RF-03 (editor) fica para a atividade do editor.
 
 ## Usuários envolvidos
 Usuário único, editando no Teia e em outras ferramentas (editor de texto, Obsidian, git).
