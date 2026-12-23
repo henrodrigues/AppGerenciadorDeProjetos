@@ -1,6 +1,13 @@
+mod vigia;
 mod workspace;
 
 use std::path::PathBuf;
+use std::sync::Mutex;
+use tauri::{AppHandle, Emitter, State};
+
+/// Vigia do workspace aberto. Só há uma: abrir outro workspace troca a vigia.
+#[derive(Default)]
+struct VigiaAtual(Mutex<Option<vigia::Vigia>>);
 
 /// Lê as páginas do workspace aberto. Chamado pela interface via `invoke`.
 #[tauri::command]
@@ -26,12 +33,32 @@ fn converter_arquivo(raiz: String, caminho: String, conversao: workspace::Conver
     workspace::converter_arquivo(&PathBuf::from(raiz), &caminho, &conversao)
 }
 
+/// Passa a vigiar o workspace aberto (`mudancas-externas` RF-01). A cada mudança de fora,
+/// emite o evento `workspace-mudou` com a raiz, e a interface relê as páginas.
+#[tauri::command]
+fn vigiar_workspace(app: AppHandle, atual: State<'_, VigiaAtual>, raiz: String) -> Result<(), String> {
+    let mut atual = atual.0.lock().map_err(|_| "a vigia de arquivos parou".to_string())?;
+    *atual = None; // para a vigia do workspace anterior
+    let caminho = PathBuf::from(&raiz);
+    *atual = Some(vigia::vigiar(&caminho, move || {
+        let _ = app.emit("workspace-mudou", &raiz);
+    })?);
+    Ok(())
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
-        .invoke_handler(tauri::generate_handler![ler_workspace, verificar_pasta, preparar_workspace, converter_arquivo])
+        .manage(VigiaAtual::default())
+        .invoke_handler(tauri::generate_handler![
+            ler_workspace,
+            verificar_pasta,
+            preparar_workspace,
+            converter_arquivo,
+            vigiar_workspace
+        ])
         .run(tauri::generate_context!())
         .expect("erro ao iniciar o Teia");
 }
