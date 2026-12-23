@@ -93,4 +93,4 @@ Deixar abertura de workspace e leitura de páginas completas conforme as specs, 
 
 ## Propostas em aberto
 
-- Pasta de projeto copiada inteira: religar as páginas da cópia à nova primária (Q-038, recomendação ainda não aceita).
+- Pasta de projeto copiada inteira: religar as páginas da cópia à nova primária (Q-038, recomendação não aceita em 23/12/2026: fica como está por enquanto → AD-042).

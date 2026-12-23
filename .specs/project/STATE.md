@@ -48,6 +48,8 @@ AD-001 a AD-008 vêm dos documentos do autor original e do código. A partir de 
 | AD-039 | 2026-12-12 | Valor de `status` ou `prioridade` fora da lista, vindo de fora do app, é aceito e incluído na lista | Arquivos são a fonte da verdade | Q-036 |
 | AD-040 | 2026-12-13 | Fluxo de trabalho: atividade = issue pai, fase = sub-issue com branch própria, issue pai fechada após validação manual; contexto da IA em `.specs/contexto/` (diário, planos, decisões por atividade) | Retomar o trabalho sem repetir contexto | Pedido do responsável; `.specs/FLUXO_DE_TRABALHO.md` |
 | AD-041 | 2026-12-19 | Arquivo sem cabeçalho em pasta do projeto que não indica o tipo (fora de `tarefas/` e `partes/`): a lista de problemas oferece a conversão e o usuário escolhe tarefa ou parte, ligada à primária; fora da pasta de um projeto não há conversão | Converter sem mover o arquivo; todo arquivo solto fica listado no painel de problemas | Q-039 |
+| AD-042 | 2026-12-23 | Pasta de projeto copiada inteira: por enquanto nada especial; vale só AD-023 (as páginas da cópia ganham `id` novo, com aviso) e as ligações continuam no projeto original; o usuário apaga a cópia à mão. O app não tem como impedir a cópia feita fora dele | O responsável não precisa duplicar projetos agora; o assunto pode voltar se fizer falta | Q-038 |
+| AD-043 | 2026-12-23 | As propriedades que viram colunas da base ficam no cabeçalho da página primária, no campo `propriedades` (ex.: `propriedades: [status, prioridade, prazo, tags]`). O painel "Criar novo" oferece `status`, `prioridade`, `prazo`, `tags` e `criado`; as quatro primeiras vêm marcadas | Arquivos são a fonte da verdade (AD-002); editável fora do app | Escolha do responsável (detalha AD-036) |
 
 ## Bloqueios
 

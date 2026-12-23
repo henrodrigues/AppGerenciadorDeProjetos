@@ -31,6 +31,7 @@ struct Cabecalho {
     #[serde(default)]
     tags: Vec<String>,
     colunas: Option<Vec<String>>,
+    propriedades: Option<Vec<String>>,
 }
 
 /// Página pronta para a interface. Espelha `Pagina` em `src/types.ts`.
@@ -55,6 +56,9 @@ pub struct Pagina {
     pub tags: Vec<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub colunas: Option<Vec<String>>,
+    /// Só na primária: propriedades que viram colunas da base de dados (AD-043).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub propriedades: Option<Vec<String>>,
     /// Caminho relativo à raiz do workspace, sempre com `/`.
     pub caminho: String,
 }
@@ -422,6 +426,7 @@ pub fn interpretar_pagina(caminho: &str, texto: &str) -> Result<Pagina, String> 
         criado: c.criado,
         tags: c.tags,
         colunas: c.colunas,
+        propriedades: c.propriedades,
         caminho: caminho.to_string(),
     })
 }
@@ -490,6 +495,7 @@ mod testes {
         assert_eq!(p.prazo.as_deref(), Some("2026-12-15"));
         assert_eq!(p.tags, vec!["roteiro".to_string()]);
         assert_eq!(p.colunas, None);
+        assert_eq!(p.propriedades, None);
     }
 
     #[test]

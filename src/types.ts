@@ -20,6 +20,8 @@ export interface Pagina {
   tags: string[];
   /** Só em partes: colunas personalizadas do Kanban desta parte. */
   colunas?: string[];
+  /** Só na primária: propriedades que viram colunas da base de dados (AD-043). */
+  propriedades?: string[];
   /** Caminho do arquivo .md, relativo à raiz do workspace. */
   caminho: string;
 }

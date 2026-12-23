@@ -79,3 +79,20 @@ body { margin: 0; }
 .aviso-caminho { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .aviso-acoes { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 .aviso-motivo { color: var(--texto-suave); font-size: 12px; }
+
+/* Painel "Criar novo" (criar-projeto RF-01, RF-02) */
+.botao-principal { background: var(--primaria); border-color: var(--primaria); color: #fff; }
+.botao-principal:hover { filter: brightness(1.1); background: var(--primaria); }
+.botao:disabled { opacity: 0.6; cursor: default; }
+.painel-criar { border-bottom: 1px solid var(--borda); background: var(--painel); }
+.criar-corpo { display: flex; flex-direction: column; gap: 12px; padding: 0 16px 14px; font-size: 13px; max-width: 520px; }
+.criar-campo { display: flex; flex-direction: column; gap: 6px; }
+.criar-nome {
+  padding: 6px 8px; border: 1px solid var(--borda); border-radius: 6px;
+  background: var(--fundo); color: var(--texto); font: inherit;
+}
+.criar-propriedades { flex-direction: row; flex-wrap: wrap; gap: 14px; border: 1px solid var(--borda); border-radius: 6px; padding: 8px 10px; margin: 0; }
+.criar-propriedades legend { padding: 0 4px; color: var(--texto-suave); }
+.criar-opcao { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.criar-erro { margin: 0; }
+.criar-acoes { display: flex; gap: 8px; justify-content: flex-end; }

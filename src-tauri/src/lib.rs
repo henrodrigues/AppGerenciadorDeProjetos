@@ -1,3 +1,4 @@
+mod criar;
 mod vigia;
 mod workspace;
 
@@ -33,6 +34,13 @@ fn converter_arquivo(raiz: String, caminho: String, conversao: workspace::Conver
     workspace::converter_arquivo(&PathBuf::from(raiz), &caminho, &conversao)
 }
 
+/// Cria um projeto pelo painel "Criar novo" (`criar-projeto` RF-03 a RF-05) e devolve o
+/// caminho de `_projeto.md`. `criado` é a data de hoje no fuso do usuário (AAAA-MM-DD).
+#[tauri::command]
+fn criar_projeto(raiz: String, nome: String, propriedades: Vec<String>, criado: String) -> Result<String, String> {
+    criar::criar_projeto(&PathBuf::from(raiz), &nome, &propriedades, &criado)
+}
+
 /// Passa a vigiar o workspace aberto (`mudancas-externas` RF-01). A cada mudança de fora,
 /// emite o evento `workspace-mudou` com a raiz, e a interface relê as páginas.
 #[tauri::command]
@@ -57,6 +65,7 @@ pub fn run() {
             verificar_pasta,
             preparar_workspace,
             converter_arquivo,
+            criar_projeto,
             vigiar_workspace
         ])
         .run(tauri::generate_context!())

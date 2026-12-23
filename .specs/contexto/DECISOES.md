@@ -23,6 +23,12 @@ Issue #1 · plano: [planos/completar-a-etapa-1.md](planos/completar-a-etapa-1.md
 - **Merge:** PRs das fases são mesclados com commit de merge (sem squash), para o gráfico do git mostrar cada branch saindo da `main` e voltando; os PRs #6 a #8, já mesclados em squash, ficam como estão _(19/12/2026 · Fase 4)_
 - **Histórico inicial:** o "first commit" local foi desfeito antes do primeiro push; a `main` começa só com o commit original `8381581` _(13/12/2026 · Fase 1)_
 
+## Criar projeto
+Issue #17 · plano: [planos/criar-projeto.md](planos/criar-projeto.md) · última atualização: 23/12/2026
+
+- **Ordem das atividades:** criar projeto, depois editor de página, depois base de dados, na ordem escolhida pela IA a pedido do responsável _(23/12/2026 · Planejamento)_
+- **Escopo e fases:** uma fase só, numa issue sem sub-issues; inclui atualizar a tabela de funcionalidades do roadmap _(23/12/2026 · Planejamento)_
+
 ## Refletir mudanças externas
 Issue #11 · plano: [planos/refletir-mudancas-externas.md](planos/refletir-mudancas-externas.md) · última atualização: 23/12/2026
 
