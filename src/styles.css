@@ -201,3 +201,17 @@ select.etiqueta { padding: 2px 6px; }
 .etiqueta-5 { background: #3d2836; color: #ef9fcf; }
 .etiqueta-6 { background: #2e3322; color: #c8d98a; }
 .etiqueta-7 { background: #2b2f33; color: #c2c8cf; }
+
+/* Nova linha da base (base-de-dados, fase 2) */
+.base-nova { position: relative; }
+.base-nova-menu {
+  position: absolute; top: calc(100% + 4px); left: 0; z-index: 5; min-width: 170px; padding: 4px;
+  display: flex; flex-direction: column; background: var(--painel); border: 1px solid var(--borda);
+  border-radius: 8px; box-shadow: 0 6px 20px rgb(0 0 0 / 40%);
+}
+.base-nova-menu button {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 7px 10px;
+  border: 0; border-radius: 6px; background: none; color: var(--texto); font: inherit; text-align: left; cursor: pointer;
+}
+.base-nova-menu button:hover { background: #2a2a2a; }
+.base-nova-menu small { color: var(--texto-suave); font-size: 11px; }

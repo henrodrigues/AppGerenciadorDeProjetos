@@ -2,6 +2,8 @@
 // isoladas de um projeto, escolhido no seletor (AD-047). As células gravam direto no arquivo
 // da página (RN-03), com as mesmas regras do painel de propriedades.
 import { useState } from "react";
+import { invoke } from "@tauri-apps/api/core";
+import { hoje } from "../datas";
 import type { Listas, Pagina } from "../types";
 import { ROTULOS, colunasDaBase, corDaEtiqueta, linhasDaBase, projetos, type Coluna } from "../base/grade";
 import { DaLista, Texto, lerTags, useEdicao } from "./campos";
@@ -24,6 +26,10 @@ export default function BaseDados({ raiz, paginas, listas, projeto, onEscolherPr
   const lista = projetos(paginas);
   const primaria = lista.find((p) => p.id === projeto) ?? lista[0];
   const edicao = useEdicao(raiz, listas, onMudou);
+  const [escolhendo, setEscolhendo] = useState(false);
+  /** Caminho da linha recém-criada, para o título dela já vir em edição. */
+  const [nova, setNova] = useState<string | null>(null);
+  const [erroNova, setErroNova] = useState<string | null>(null);
 
   if (!primaria) {
     return (
@@ -35,6 +41,19 @@ export default function BaseDados({ raiz, paginas, listas, projeto, onEscolherPr
   }
 
   const linhas = linhasDaBase(paginas, primaria);
+
+  /** Nova linha: tarefa em tarefas/ ou parte em partes/, ligada à primária (RF-07, AD-046). */
+  async function criarLinha(tipo: "tarefa" | "parte") {
+    setEscolhendo(false);
+    try {
+      const caminho = await invoke<string>("criar_pagina", { raiz, primaria: primaria!.caminho, tipo, criado: hoje() });
+      setErroNova(null);
+      setNova(caminho);
+    } catch (e) {
+      setErroNova(String(e));
+    }
+    await onMudou(); // aparece na hora, sem esperar a vigia
+  }
   const colunas = colunasDaBase(primaria);
 
   return (
@@ -55,11 +74,33 @@ export default function BaseDados({ raiz, paginas, listas, projeto, onEscolherPr
         <button type="button" className="botao" onClick={() => onAbrir(primaria.id)}>
           Abrir página do projeto
         </button>
+        <div className="base-nova">
+          <button
+            type="button"
+            className="botao botao-principal"
+            aria-expanded={escolhendo}
+            onClick={() => setEscolhendo((v) => !v)}
+          >
+            + Nova linha
+          </button>
+          {escolhendo && (
+            <div className="base-nova-menu" role="menu" aria-label="Tipo da nova linha">
+              <button type="button" role="menuitem" onClick={() => void criarLinha("tarefa")}>
+                Tarefa
+                <small>em tarefas/</small>
+              </button>
+              <button type="button" role="menuitem" onClick={() => void criarLinha("parte")}>
+                ◆ Parte
+                <small>em partes/</small>
+              </button>
+            </div>
+          )}
+        </div>
         <span className="base-contagem">
           {linhas.length} {linhas.length === 1 ? "linha" : "linhas"}
         </span>
       </header>
-      {edicao.erro && <p className="criar-erro topo-erro">{edicao.erro}</p>}
+      {(erroNova ?? edicao.erro) && <p className="criar-erro topo-erro">{erroNova ?? edicao.erro}</p>}
 
       <div className="base-rolagem">
         <table className="base-grade">
@@ -91,7 +132,11 @@ export default function BaseDados({ raiz, paginas, listas, projeto, onEscolherPr
                       className="base-campo"
                       valor={p.titulo}
                       rotulo="Título"
-                      onGravar={(t) => edicao.renomear(p, t)}
+                      autoFocus={p.caminho === nova}
+                      onGravar={(t) => {
+                        if (p.caminho === nova) setNova(null);
+                        return edicao.renomear(p, t);
+                      }}
                     />
                   </div>
                 </td>
