@@ -30,8 +30,8 @@ Transformar tarefas em partes e gerir as tarefas de cada parte num Kanban cujas 
 
 | # | Fase | Sub-issue | Branch | Status | Atualizado |
 |---|---|---|---|---|---|
-| 1 | Tarefa vira parte | #36 | `feat/36-tarefa-vira-parte` | em desenvolvimento | 25/12/2026 |
-| 2 | Kanban da parte | #37 | — | não iniciada | — |
+| 1 | Tarefa vira parte | #36 | `feat/36-tarefa-vira-parte` | concluída (PR #40) | 25/12/2026 |
+| 2 | Kanban da parte | #37 | `feat/37-kanban-da-parte` | em desenvolvimento | 25/12/2026 |
 | 3 | Nova tarefa e arrastar cartões | #38 | — | não iniciada | — |
 | 4 | Colunas personalizadas | #39 | — | não iniciada | — |
 
@@ -43,7 +43,7 @@ Transformar tarefas em partes e gerir as tarefas de cada parte num Kanban cujas 
   - [x] Célula Tipo da grade oferece "virar parte" para tarefas isoladas, com confirmação
   - [x] Painel de propriedades oferece a mesma ação; a página aberta acompanha o caminho novo
   - [x] Seta ↕ nos cabeçalhos da grade (decisão "Seta de ordenação" da atividade Base de dados)
-  - [ ] Testes e CI verde; conferência no app
+  - [x] Testes e CI verde; conferência no app (25/12/2026: seta ↕, cancelar, virar parte pela grade e pelo painel, parte travada, nome repetido)
 - **Pronto quando:** `marcar-parte-tarefa` CA-01 a CA-06 passam.
 
 ### Fase 2 — Kanban da parte
