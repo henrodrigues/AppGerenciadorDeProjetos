@@ -1,11 +1,28 @@
-// Tela Base de dados (base-de-dados RF-01 a RF-03, RF-08, RF-09): grade das partes e tarefas
-// isoladas de um projeto, escolhido no seletor (AD-047). As células gravam direto no arquivo
-// da página (RN-03), com as mesmas regras do painel de propriedades.
-import { useState } from "react";
+// Tela Base de dados (base-de-dados RF-01 a RF-09): grade das partes e tarefas isoladas de um
+// projeto, escolhido no seletor (AD-047). As células gravam direto no arquivo da página (RN-03),
+// com as mesmas regras do painel de propriedades. Filtros, ordem e busca ficam só na tela (RN-04).
+import { useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { hoje } from "../datas";
 import type { Listas, Pagina } from "../types";
-import { ROTULOS, colunasDaBase, corDaEtiqueta, linhasDaBase, projetos, type Coluna } from "../base/grade";
+import {
+  COLUNAS_FILTRAVEIS,
+  ROTULOS,
+  SEM_VALOR,
+  buscar,
+  colunasDaBase,
+  corDaEtiqueta,
+  filtrar,
+  linhasDaBase,
+  opcoesDoFiltro,
+  ordenar,
+  projetos,
+  type Coluna,
+  type ColunaFiltravel,
+  type ColunaOrdenavel,
+  type Filtros,
+  type Ordem,
+} from "../base/grade";
 import { DaLista, Texto, lerTags, useEdicao } from "./campos";
 
 interface Props {
@@ -30,6 +47,17 @@ export default function BaseDados({ raiz, paginas, listas, projeto, onEscolherPr
   /** Caminho da linha recém-criada, para o título dela já vir em edição. */
   const [nova, setNova] = useState<string | null>(null);
   const [erroNova, setErroNova] = useState<string | null>(null);
+  const [busca, setBusca] = useState("");
+  const [filtros, setFiltros] = useState<Filtros>({});
+  const [ordem, setOrdem] = useState<Ordem | null>(null);
+
+  // trocar de projeto começa sem filtro, busca nem ordem
+  const idProjeto = primaria?.id;
+  useEffect(() => {
+    setBusca("");
+    setFiltros({});
+    setOrdem(null);
+  }, [idProjeto]);
 
   if (!primaria) {
     return (
@@ -40,7 +68,37 @@ export default function BaseDados({ raiz, paginas, listas, projeto, onEscolherPr
     );
   }
 
-  const linhas = linhasDaBase(paginas, primaria);
+  const todas = linhasDaBase(paginas, primaria);
+  const colunas = colunasDaBase(primaria);
+  const filtraveis = COLUNAS_FILTRAVEIS.filter((c) => colunas.includes(c));
+  // a linha recém-criada aparece mesmo que não passe nos filtros, para receber o nome
+  const visiveis = new Set(buscar(filtrar(todas, filtros), busca).map((p) => p.id));
+  const filtradas = todas.filter((p) => visiveis.has(p.id) || p.caminho === nova);
+  const linhas = ordem ? ordenar(filtradas, ordem, listas) : filtradas;
+  const reduzida = busca.trim() !== "" || Object.keys(filtros).length > 0;
+
+  function escolherFiltro(coluna: ColunaFiltravel, valor: string | null) {
+    setFiltros(({ [coluna]: _, ...resto }) => (valor === null ? resto : { ...resto, [coluna]: valor }));
+  }
+
+  /** Clique no cabeçalho: crescente, depois decrescente, depois a ordem padrão (RF-05). */
+  function alternarOrdem(coluna: ColunaOrdenavel) {
+    setOrdem((o) =>
+      o?.coluna !== coluna ? { coluna, crescente: true } : o.crescente ? { coluna, crescente: false } : null,
+    );
+  }
+
+  function cabecalho(coluna: ColunaOrdenavel, rotulo: string, className?: string) {
+    const ativa = ordem?.coluna === coluna;
+    return (
+      <th key={coluna} className={className} aria-sort={ativa ? (ordem!.crescente ? "ascending" : "descending") : "none"}>
+        <button type="button" className="base-ordenar" title="Ordenar" onClick={() => alternarOrdem(coluna)}>
+          {rotulo}
+          <span className="base-seta">{ativa ? (ordem!.crescente ? "▲" : "▼") : ""}</span>
+        </button>
+      </th>
+    );
+  }
 
   /** Nova linha: tarefa em tarefas/ ou parte em partes/, ligada à primária (RF-07, AD-046). */
   async function criarLinha(tipo: "tarefa" | "parte") {
@@ -54,8 +112,6 @@ export default function BaseDados({ raiz, paginas, listas, projeto, onEscolherPr
     }
     await onMudou(); // aparece na hora, sem esperar a vigia
   }
-  const colunas = colunasDaBase(primaria);
-
   return (
     <section className="base">
       <header className="base-topo">
@@ -97,20 +153,57 @@ export default function BaseDados({ raiz, paginas, listas, projeto, onEscolherPr
           )}
         </div>
         <span className="base-contagem">
-          {linhas.length} {linhas.length === 1 ? "linha" : "linhas"}
+          {reduzida ? `${linhas.length} de ${todas.length}` : todas.length} {todas.length === 1 ? "linha" : "linhas"}
         </span>
       </header>
+      <div className="base-filtros">
+        <input
+          type="search"
+          className="base-busca"
+          placeholder="Buscar no título e nas propriedades"
+          aria-label="Buscar"
+          value={busca}
+          onChange={(e) => setBusca(e.target.value)}
+        />
+        {filtraveis.map((c) => (
+          <select
+            key={c}
+            className={`base-filtro${filtros[c] !== undefined ? " base-filtro-ativo" : ""}`}
+            aria-label={`Filtrar por ${ROTULOS[c]}`}
+            value={filtros[c] === undefined ? "*" : `=${filtros[c]}`}
+            onChange={(e) => escolherFiltro(c, e.target.value === "*" ? null : e.target.value.slice(1))}
+          >
+            <option value="*">{ROTULOS[c]}: todos</option>
+            {opcoesDoFiltro(c, todas, listas).map((v) => (
+              <option key={v} value={`=${v}`}>
+                {v}
+              </option>
+            ))}
+            <option value={`=${SEM_VALOR}`}>(sem valor)</option>
+          </select>
+        ))}
+        {reduzida && (
+          <button
+            type="button"
+            className="botao"
+            onClick={() => {
+              setBusca("");
+              setFiltros({});
+            }}
+          >
+            Limpar
+          </button>
+        )}
+      </div>
       {(erroNova ?? edicao.erro) && <p className="criar-erro topo-erro">{erroNova ?? edicao.erro}</p>}
 
       <div className="base-rolagem">
         <table className="base-grade">
           <thead>
             <tr>
-              <th className="base-col-titulo">Título</th>
-              <th className="base-col-tipo">Tipo</th>
-              {colunas.map((c) => (
-                <th key={c}>{ROTULOS[c]}</th>
-              ))}
+              {cabecalho("titulo", "Título", "base-col-titulo")}
+              {cabecalho("tipo", "Tipo", "base-col-tipo")}
+              {colunas.map((c) => cabecalho(c, ROTULOS[c]))}
             </tr>
           </thead>
           <tbody>
@@ -153,7 +246,10 @@ export default function BaseDados({ raiz, paginas, listas, projeto, onEscolherPr
             ))}
           </tbody>
         </table>
-        {linhas.length === 0 && <p className="base-vazia">Este projeto ainda não tem partes nem tarefas.</p>}
+        {todas.length === 0 && <p className="base-vazia">Este projeto ainda não tem partes nem tarefas.</p>}
+        {todas.length > 0 && linhas.length === 0 && (
+          <p className="base-vazia">Nenhuma linha com esses filtros ou essa busca.</p>
+        )}
       </div>
     </section>
   );

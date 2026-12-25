@@ -157,6 +157,22 @@ select.prop-campo option { background: var(--painel); }
   color: var(--texto); font: inherit; font-size: 16px; font-weight: 600; color-scheme: dark;
 }
 .base-contagem { margin-left: auto; color: var(--texto-suave); }
+.base-filtros {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 20px; font-size: 13px;
+}
+.base-busca, .base-filtro {
+  padding: 5px 10px; border: 1px solid var(--borda); border-radius: 6px; background: var(--painel);
+  color: var(--texto); font: inherit; color-scheme: dark;
+}
+.base-busca { width: 280px; }
+.base-filtro { color: var(--texto-suave); }
+.base-filtro-ativo { color: var(--texto); border-color: var(--primaria); }
+.base-ordenar {
+  display: inline-flex; align-items: center; gap: 4px; padding: 0; border: 0; background: none;
+  color: inherit; font: inherit; cursor: pointer;
+}
+.base-ordenar:hover { color: var(--texto); }
+.base-seta { font-size: 9px; color: var(--primaria); }
 .base-rolagem { flex: 1; overflow: auto; padding: 0 20px 20px; }
 .base-grade { border-collapse: collapse; min-width: 100%; font-size: 13px; }
 .base-grade th {

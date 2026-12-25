@@ -27,6 +27,7 @@ Issue #1 · plano: [planos/completar-a-etapa-1.md](planos/completar-a-etapa-1.md
 Issue #27 · plano: [planos/base-de-dados.md](planos/base-de-dados.md) · última atualização: 25/12/2026
 
 - **Escopo e fases:** 3 fases — grade e edição nas células, nova linha, filtrar/ordenar/buscar _(25/12/2026 · Planejamento)_
+- **Seta de ordenação:** uma seta discreta ↕ em cada cabeçalho, para mostrar que ordena; entra junto com a próxima mudança visível do app, sem instalador só para ela _(25/12/2026 · Fase 3)_
 
 ## Editor de página
 Issue #19 · plano: [planos/editor-de-pagina.md](planos/editor-de-pagina.md) · última atualização: 23/12/2026
