@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import type { Listas, Pagina } from "../types";
+import { eTarefaIsolada } from "../base/grade";
 
 /** Ações de edição de uma página, com a mensagem do último erro. */
 export function useEdicao(raiz: string, listas: Listas, onMudou: () => Promise<void>) {
@@ -34,6 +35,8 @@ export function useEdicao(raiz: string, listas: Listas, onMudou: () => Promise<v
       titulo.trim() && titulo !== pagina.titulo
         ? executar(() => invoke("renomear_pagina", { raiz, caminho: pagina.caminho, titulo }))
         : Promise.resolve(),
+    /** Tarefa isolada vira parte; o arquivo vai para `partes/` (AD-049). */
+    virarParte: (pagina: Pagina) => executar(() => invoke("virar_parte", { raiz, caminho: pagina.caminho })),
   };
 }
 
@@ -132,5 +135,73 @@ export function DaLista({
       ))}
       <option value={NOVO}>+ Novo valor…</option>
     </select>
+  );
+}
+
+/**
+ * Tipo da página. Numa tarefa isolada, vira um botão que oferece "virar parte", com confirmação,
+ * porque parte não volta a ser tarefa (`marcar-parte-tarefa` RF-01 a RF-03, RN-01).
+ */
+export function TipoDaPagina({
+  pagina,
+  rotulo,
+  className,
+  onVirarParte,
+}: {
+  pagina: Pagina;
+  rotulo: string;
+  className: string;
+  onVirarParte: () => Promise<void>;
+}) {
+  const [confirmando, setConfirmando] = useState(false);
+  if (!eTarefaIsolada(pagina)) {
+    const dica = pagina.tipo === "parte" ? "Parte não volta a ser tarefa" : undefined;
+    return (
+      <span className={className} title={dica}>
+        {rotulo}
+      </span>
+    );
+  }
+  return (
+    <span className="tipo-mudar">
+      <button
+        type="button"
+        className={`${className} tipo-botao`}
+        title="Transformar em parte"
+        aria-expanded={confirmando}
+        onClick={() => setConfirmando((v) => !v)}
+      >
+        {rotulo} ▾
+      </button>
+      {confirmando && (
+        <div
+          className="tipo-confirmar"
+          role="dialog"
+          aria-label="Transformar em parte"
+          onKeyDown={(e) => e.key === "Escape" && setConfirmando(false)}
+        >
+          <p>
+            <strong>Transformar em parte?</strong> O arquivo vai para <code>partes/</code> e a página não volta a ser
+            tarefa.
+          </p>
+          <div className="tipo-acoes">
+            <button
+              type="button"
+              className="botao botao-principal"
+              autoFocus
+              onClick={() => {
+                setConfirmando(false);
+                void onVirarParte();
+              }}
+            >
+              ◆ Virar parte
+            </button>
+            <button type="button" className="botao" onClick={() => setConfirmando(false)}>
+              Cancelar
+            </button>
+          </div>
+        </div>
+      )}
+    </span>
   );
 }

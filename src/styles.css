@@ -172,7 +172,9 @@ select.prop-campo option { background: var(--painel); }
   color: inherit; font: inherit; cursor: pointer;
 }
 .base-ordenar:hover { color: var(--texto); }
-.base-seta { font-size: 9px; color: var(--primaria); }
+.base-seta { font-size: 11px; color: var(--texto-suave); opacity: 0.45; }
+.base-ordenar:hover .base-seta { opacity: 0.9; }
+.base-seta-ativa { font-size: 9px; color: var(--primaria); opacity: 1; }
 .base-rolagem { flex: 1; overflow: auto; padding: 0 20px 20px; }
 .base-grade { border-collapse: collapse; min-width: 100%; font-size: 13px; }
 .base-grade th {
@@ -231,3 +233,18 @@ select.etiqueta { padding: 2px 6px; }
 }
 .base-nova-menu button:hover { background: #2a2a2a; }
 .base-nova-menu small { color: var(--texto-suave); font-size: 11px; }
+
+/* Tipo da página: tarefa isolada pode virar parte (AD-049) */
+.tipo-mudar { position: relative; display: inline-block; }
+.tipo-botao {
+  display: inline-block; border: 1px solid transparent; border-radius: 6px; background: none;
+  font: inherit; cursor: pointer;
+}
+.tipo-botao:hover, .tipo-botao[aria-expanded="true"] { border-color: var(--borda); color: var(--texto); }
+.tipo-confirmar {
+  position: absolute; top: calc(100% + 4px); left: 0; z-index: 6; width: 280px; padding: 12px;
+  background: var(--painel); border: 1px solid var(--borda); border-radius: 8px;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 40%); font-size: 13px; color: var(--texto); white-space: normal;
+}
+.tipo-confirmar p { margin: 0 0 10px; line-height: 1.4; }
+.tipo-acoes { display: flex; gap: 8px; }

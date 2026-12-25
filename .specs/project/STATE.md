@@ -54,6 +54,8 @@ AD-001 a AD-008 vêm dos documentos do autor original e do código. A partir de 
 | AD-045 | 2026-12-23 | As listas de valores de `status` e `prioridade` ficam em `.app/listas.yaml`, editável à mão. Padrão: status [A fazer, Em andamento, Feito]; prioridade [Alta, Média, Baixa]. Se o arquivo sumir, o app o recria com o padrão mais os valores já usados nas páginas (AD-039) | Ordem e valores escolhidos pelo usuário; nada se perde se `.app/` for apagada (AD-007) | Escolha do responsável (detalha AD-010) |
 | AD-046 | 2026-12-25 | No M1, o botão de nova linha pergunta se é tarefa ou parte; a coluna `tipo` fica travada até o M2 | Atende AD-037 sem antecipar a transformação de tarefa em parte | Q-037 |
 | AD-047 | 2026-12-25 | A grade da base de dados fica na aba Base de dados, com um seletor de projeto; clicar no título de uma linha abre a página na aba Página | Usa a tela que já existe na navegação | Escolha do responsável |
+| AD-048 | 2026-12-25 | As colunas do Kanban de uma parte começam com os valores da lista de status, na ordem da lista; a coluna de um cartão é o `status` da tarefa, e arrastar o cartão muda o `status`. Substitui a propriedade `coluna` de `docs/ESPECIFICACAO.md:55` | Kanban e base mostram o mesmo dado, como a visão "Por status" do Notion | Q-025 (colunas personalizadas: Q-041) |
+| AD-049 | 2026-12-25 | No M2, tarefa isolada vira parte pela célula Tipo ou pelo painel da página, com confirmação; o arquivo sai de `tarefas/` e vai para `partes/`, com o mesmo `id`. Parte não volta a ser tarefa | A pasta continua indicando o tipo (AD-038); destrava o que AD-046 travou no M1 | Q-040 |
 
 ## Bloqueios
 

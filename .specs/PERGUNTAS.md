@@ -6,7 +6,8 @@ Criado em 2026-12-12 pelo spec-writer. Ordenado por prioridade. Quando uma pergu
 |---|---|---|
 | Bloqueante | — | Q-001 a Q-008, Q-030 a Q-034 |
 | Importante | — | Q-009 a Q-021, Q-035 a Q-039 |
-| Pode esperar | Q-023, Q-024, Q-025, Q-026, Q-028, Q-029 | Q-022, Q-027 |
+| Importante (M2) | Q-041 | Q-040 |
+| Pode esperar | Q-023, Q-024, Q-026, Q-028, Q-029 | Q-022, Q-025, Q-027 |
 
 Rodada 2 (2026-12-12): Q-030 a Q-036 surgiram das respostas da rodada 1. As decisões podem mudar durante os testes (AD-032).
 
@@ -516,6 +517,38 @@ Rodada 2 (2026-12-12): Q-030 a Q-036 surgiram das respostas da rodada 1. As deci
 
 ---
 
+# Importantes (M2)
+
+## Q-040 — Pasta do arquivo quando a tarefa vira parte
+
+**✅ Respondida em 2026-12-25 → AD-049:** Mover para `partes/` (recomendação aceita).
+
+- **Prioridade:** importante
+- **Rótulo:** Pasta parte
+- **Afeta:** features/marcar-parte-tarefa/spec.md › RF-04, RN-03
+- **Contexto:** A conversão de arquivos deduz o tipo pela pasta (AD-038): `tarefas/` → tarefa, `partes/` → parte. Quando uma tarefa vira parte (`docs/ESPECIFICACAO.md:30`), o campo `tipo` muda, mas o arquivo continua em `tarefas/`.
+- **Pergunta:** Quando uma tarefa vira parte, o arquivo deve sair de `tarefas/` e ir para `partes/`?
+- **Opções:**
+  1. **Sim, mover** — a pasta continua indicando o tipo; o `id` não muda, então as ligações continuam
+  2. **Não, deixar onde está** — só o campo `tipo` muda
+- **Recomendação:** Mover — mantém a regra de AD-038 e a pasta legível fora do app.
+
+## Q-041 — Colunas personalizadas com as colunas vindas do status
+
+- **Prioridade:** importante (trava a fase 4 da atividade "Kanban da parte")
+- **Rótulo:** Colunas
+- **Afeta:** features/kanban-da-parte/spec.md › RF-08, CA-09
+- **Contexto:** AD-048 fez as colunas do Kanban virem da lista de status, que é uma só para o workspace (AD-045). Mas toda parte deve ter colunas personalizadas (`docs/ESPECIFICACAO.md:29`), e a especificação original guarda `colunas: [...]` em cada parte (`docs/ESPECIFICACAO.md:63`).
+- **Pergunta:** Como personalizar as colunas de uma parte, se elas são valores de status?
+- **Opções:**
+  1. **Cada parte escolhe e ordena seus valores de status** — a parte guarda `colunas: [...]`; criar uma coluna nova inclui o valor na lista de status (AD-010)
+  2. **Editar colunas = editar a lista de status** — todas as partes têm as mesmas colunas
+  3. **Colunas independentes do status** — volta a propriedade `coluna` da especificação original; revisa AD-048
+- **Recomendação:** Cada parte escolhe e ordena seus valores de status — personaliza por parte sem separar Kanban e status.
+- **Se não respondida:** a fase 4 não começa.
+
+---
+
 # Podem esperar
 
 ## Q-022 — Página em duas partes ou dois projetos
@@ -560,6 +593,8 @@ Rodada 2 (2026-12-12): Q-030 a Q-036 surgiram das respostas da rodada 1. As deci
 - **Se não respondida:** trava o M2.
 
 ## Q-025 — Colunas padrão do Kanban
+
+**✅ Respondida em 2026-12-25 → AD-048:** Iguais aos valores de status (opção 2); arrastar o cartão muda o `status` da tarefa.
 
 - **Prioridade:** pode esperar
 - **Rótulo:** Kanban

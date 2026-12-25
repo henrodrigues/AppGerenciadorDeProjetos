@@ -44,6 +44,12 @@ fn renomear_pagina(raiz: String, caminho: String, titulo: String) -> Result<Stri
     editar::renomear_pagina(&PathBuf::from(raiz), &caminho, &titulo)
 }
 
+/// Tarefa isolada vira parte; o arquivo vai para `partes/` (AD-049). Devolve o caminho novo.
+#[tauri::command]
+fn virar_parte(raiz: String, caminho: String) -> Result<String, String> {
+    editar::virar_parte(&PathBuf::from(raiz), &caminho)
+}
+
 /// Conteúdo da página para o editor, sem o cabeçalho (`editor-de-pagina` RF-01).
 #[tauri::command]
 fn ler_corpo(raiz: String, caminho: String) -> Result<String, String> {
@@ -133,6 +139,7 @@ pub fn run() {
             criar_pagina,
             gravar_propriedade,
             renomear_pagina,
+            virar_parte,
             incluir_valor,
             ler_corpo,
             gravar_corpo,
