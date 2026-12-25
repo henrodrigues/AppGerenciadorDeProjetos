@@ -4,7 +4,7 @@
 |---|---|
 | Slug | `editor-de-pagina` |
 | Issue pai | #19 |
-| Status | em desenvolvimento |
+| Status | resolvida |
 | Criado em | 23/12/2026 |
 | Última atualização | 25/12/2026 |
 | Pesquisa / spec | `.specs/features/editor-de-pagina/spec.md`; `mudancas-externas` RF-03 |
@@ -21,11 +21,11 @@ Abrir qualquer página no app, editar as propriedades e o conteúdo em blocos, c
 
 ## DoD do conjunto
 
-- [ ] `editor-de-pagina` CA-01 a CA-13 passam (testes automáticos ou conferência no app).
-- [ ] `mudancas-externas` CA-05 e CA-06 passam.
-- [ ] `leitura-de-paginas` CA-12 passa (valor fora da lista entra na lista).
-- [ ] CI verde na `main`.
-- [ ] Conferido no app: abrir, editar propriedades e conteúdo, renomear, inserir imagem e abrir o arquivo num editor de texto comum.
+- [x] `editor-de-pagina` CA-01 a CA-13 passam (testes automáticos ou conferência no app).
+- [x] `mudancas-externas` CA-05 e CA-06 passam.
+- [x] `leitura-de-paginas` CA-12 passa (valor fora da lista entra na lista).
+- [x] CI verde na `main`.
+- [x] Conferido no app: abrir, editar propriedades e conteúdo, renomear, inserir imagem e abrir o arquivo num editor de texto comum.
 
 ## Fases
 
