@@ -9,7 +9,8 @@ Status: em desenvolvimento (atividade "Kanban da parte", #35).
 Usuário único.
 
 ## Requisitos funcionais
-- RF-01 — A aba Kanban deve mostrar o Kanban de uma parte escolhida. [PENDENTE: forma de escolher a parte, a confirmar no início da fase 2]
+- RF-01 — A aba Kanban deve mostrar o Kanban de uma parte, escolhida por um seletor de projeto (o mesmo da Base de dados) e um seletor de parte (AD-050).
+- RF-09 — Linhas de parte na grade e o painel da página de uma parte devem ter o atalho "Abrir Kanban" (AD-050).
 - RF-02 — Os cartões são as páginas cujo `pai` é a parte.
 - RF-03 — As colunas são os valores da lista de status, na ordem de `.app/listas.yaml` (AD-045, AD-048), mais uma coluna "Sem status" para cartões sem valor.
 - RF-04 — O cartão mostra o título e, como etiquetas, prioridade, prazo e tags.
@@ -29,6 +30,7 @@ Usuário único.
 - CA-02 (RF-03) — Dada a lista de status [A fazer, Em andamento, Feito], quando o Kanban é aberto, então as colunas são "Sem status", "A fazer", "Em andamento" e "Feito", nessa ordem, e cada cartão está na coluna do seu status.
 - CA-03 (RF-04) — Dada uma tarefa com `prioridade: Alta` e `tags: [roteiro]`, quando aparece no Kanban, então o cartão mostra "Alta" e "roteiro" como etiquetas.
 - CA-04 (RF-05) — Dado um cartão, quando o usuário clica nele, então a página abre no editor.
+- CA-10 (RF-09) — Dada a linha da parte "Montagem" na grade, quando o usuário clica em "Abrir Kanban", então a aba Kanban abre com o projeto e a parte "Montagem" escolhidos.
 - CA-05 (RF-06, RN-02) — Dado o cartão "Cortar cenas" em "A fazer", quando é arrastado para "Em andamento", então o arquivo passa a ter `status: Em andamento`.
 - CA-06 (RN-01) — Depois do CA-05, quando a base de dados é aberta, então a linha mostra o status "Em andamento" (se a tarefa for isolada) ou o painel da página mostra o novo status.
 - CA-07 (RF-07) — Dado o Kanban de "Montagem", quando o usuário cria uma tarefa na coluna "A fazer", então surge um arquivo em `tarefas/` com `pai` = id de "Montagem" e `status: A fazer`, e o cartão aparece nessa coluna.

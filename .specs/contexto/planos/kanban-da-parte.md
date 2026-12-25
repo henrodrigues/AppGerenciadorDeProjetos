@@ -31,7 +31,7 @@ Transformar tarefas em partes e gerir as tarefas de cada parte num Kanban cujas 
 | # | Fase | Sub-issue | Branch | Status | Atualizado |
 |---|---|---|---|---|---|
 | 1 | Tarefa vira parte | #36 | `feat/36-tarefa-vira-parte` | concluída (PR #40) | 25/12/2026 |
-| 2 | Kanban da parte | #37 | `feat/37-kanban-da-parte` | em desenvolvimento | 25/12/2026 |
+| 2 | Kanban da parte | #37 | `feat/37-kanban-da-parte` | concluída (PR #41) | 25/12/2026 |
 | 3 | Nova tarefa e arrastar cartões | #38 | — | não iniciada | — |
 | 4 | Colunas personalizadas | #39 | — | não iniciada | — |
 
@@ -50,11 +50,12 @@ Transformar tarefas em partes e gerir as tarefas de cada parte num Kanban cujas 
 
 - **Objetivo:** ver as tarefas de uma parte em colunas por status.
 - **Passos:**
-  - [ ] Confirmar com o usuário como escolher a parte na aba Kanban (RF-01)
-  - [ ] Colunas "Sem status" + valores da lista, cartões com etiquetas
-  - [ ] Clique no cartão abre a página
-  - [ ] Testes e CI verde; conferência no app
-- **Pronto quando:** `kanban-da-parte` CA-01 a CA-04 passam.
+  - [x] Confirmar com o usuário como escolher a parte na aba Kanban (RF-01): seletores + atalho "Abrir Kanban" (AD-050)
+  - [x] Seletores de projeto e de parte; atalhos na grade e no painel
+  - [x] Colunas "Sem status" + valores da lista, cartões com etiquetas
+  - [x] Clique no cartão abre a página
+  - [x] Testes e CI verde; conferência no app (25/12/2026: seletores, colunas na ordem da lista, etiquetas do cartão, clique abre a página, Abrir Kanban pela grade e pelo painel, mudança de status reflete no quadro)
+- **Pronto quando:** `kanban-da-parte` CA-01 a CA-04 e CA-10 passam.
 
 ### Fase 3 — Nova tarefa e arrastar cartões
 
@@ -76,4 +77,4 @@ Transformar tarefas em partes e gerir as tarefas de cada parte num Kanban cujas 
 
 ## Propostas em aberto
 
-- Na aba Kanban, um seletor de projeto e de parte, como o seletor de projeto da base (AD-047), e um atalho "Abrir Kanban" nas linhas de parte da grade. A confirmar no início da fase 2.
+Nenhuma.
