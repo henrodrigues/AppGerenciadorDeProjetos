@@ -3,7 +3,7 @@
 //! byte igual (AD-013). Trocar o título renomeia o arquivo (AD-025, AD-033).
 
 use crate::criar::{data_valida, nome_valido};
-use crate::workspace::interpretar_pagina;
+use crate::workspace::{interpretar_pagina, separar};
 use serde::Deserialize;
 use std::path::{Path, PathBuf};
 
@@ -56,6 +56,42 @@ pub fn renomear_pagina(raiz: &Path, caminho: &str, titulo: &str) -> Result<Strin
     }
     std::fs::rename(&arquivo, &destino).map_err(|e| format!("não foi possível renomear: {e}"))?;
     Ok(format!("{pasta_rel}/{nome}"))
+}
+
+/// Conteúdo da página (o que vem depois do cabeçalho), com quebras de linha `\n` e sem BOM,
+/// pronto para o editor (`editor-de-pagina` RF-01).
+pub fn ler_corpo(raiz: &Path, caminho: &str) -> Result<String, String> {
+    let arquivo = arquivo_da_pagina(raiz, caminho)?;
+    let texto = std::fs::read_to_string(&arquivo).map_err(|e| format!("não foi possível ler: {e}"))?;
+    let (cabecalho, corpo) = separar(&texto);
+    cabecalho.ok_or("a página não tem cabeçalho")?;
+    Ok(corpo.replace("\r\n", "\n"))
+}
+
+/// Grava o conteúdo vindo do editor (RF-04). O cabeçalho fica byte a byte igual (AD-013) e o
+/// conteúdo segue as quebras de linha que o arquivo já usava. Devolve `true` se gravou.
+pub fn gravar_corpo(raiz: &Path, caminho: &str, corpo: &str) -> Result<bool, String> {
+    let arquivo = arquivo_da_pagina(raiz, caminho)?;
+    let texto = std::fs::read_to_string(&arquivo).map_err(|e| format!("não foi possível ler: {e}"))?;
+    let novo = trocar_corpo(&texto, corpo).ok_or("a página não tem cabeçalho")?;
+    if novo == texto {
+        return Ok(false);
+    }
+    std::fs::write(&arquivo, novo).map_err(|e| format!("não foi possível gravar: {e}"))?;
+    Ok(true)
+}
+
+/// Troca só o corpo: tudo até o `---` que fecha o cabeçalho continua igual.
+pub fn trocar_corpo(texto: &str, corpo: &str) -> Option<String> {
+    let (cabecalho, atual) = separar(texto);
+    cabecalho?;
+    let prefixo = &texto[..texto.len() - atual.len()];
+    let crlf = prefixo.contains("\r\n");
+    let corpo = corpo.replace("\r\n", "\n");
+    let corpo = if crlf { corpo.replace('\n', "\r\n") } else { corpo };
+    // Cabeçalho que termina sem quebra de linha (`---` no fim do arquivo) ganha uma antes do corpo.
+    let junta = if !corpo.is_empty() && !prefixo.ends_with('\n') { if crlf { "\r\n" } else { "\n" } } else { "" };
+    Some(format!("{prefixo}{junta}{corpo}"))
 }
 
 fn arquivo_da_pagina(raiz: &Path, caminho: &str) -> Result<PathBuf, String> {
@@ -259,5 +295,37 @@ mod testes {
         std::fs::remove_dir_all(&r).unwrap();
         assert!(repetido.is_err() && vazio.is_err() && reservado.is_err() && primaria.is_err());
         assert_eq!(igual, caixa);
+    }
+
+    /// RF-04, CA-04 e CA-10: o cabeçalho (com `autor` e comentário) fica idêntico; só o corpo muda.
+    #[test]
+    fn troca_so_o_corpo() {
+        let novo = trocar_corpo(PAGINA, "# Novo\n\n- item\n").unwrap();
+        let fim_do_cabecalho = PAGINA.find("---\n# Corpo").unwrap() + 4;
+        assert_eq!(novo, format!("{}# Novo\n\n- item\n", &PAGINA[..fim_do_cabecalho]));
+
+        let crlf = format!("\u{feff}{}", PAGINA.replace('\n', "\r\n"));
+        let novo = trocar_corpo(&crlf, "linha 1\nlinha 2\n").unwrap();
+        assert!(novo.starts_with("\u{feff}---\r\nid: 01T\r\n"));
+        assert!(novo.ends_with("---\r\nlinha 1\r\nlinha 2\r\n"));
+
+        assert_eq!(trocar_corpo("---\nid: 1\ntipo: primaria\n---", "Texto").unwrap(), "---\nid: 1\ntipo: primaria\n---\nTexto");
+        assert!(trocar_corpo("# sem cabeçalho", "x").is_none());
+    }
+
+    #[test]
+    fn le_e_grava_o_corpo_no_arquivo() {
+        let r = workspace("corpo");
+        let c = "projetos/video/tarefas/Revisar roteiro.md";
+        std::fs::write(r.join(c), PAGINA.replace('\n', "\r\n")).unwrap();
+        assert_eq!(ler_corpo(&r, c).unwrap(), "# Corpo\n\nstatus: isto é corpo\n");
+        assert!(!gravar_corpo(&r, c, "# Corpo\n\nstatus: isto é corpo\n").unwrap(), "igual: não grava");
+        assert!(gravar_corpo(&r, c, "Texto novo\n").unwrap());
+        let texto = std::fs::read_to_string(r.join(c)).unwrap();
+        let fora = gravar_corpo(&r, "projetos/../x.md", "x");
+        std::fs::remove_dir_all(&r).unwrap();
+        assert!(texto.ends_with("---\r\nTexto novo\r\n"));
+        assert_eq!(interpretar_pagina(c, &texto).unwrap().status.as_deref(), Some("A fazer"));
+        assert!(fora.is_err());
     }
 }

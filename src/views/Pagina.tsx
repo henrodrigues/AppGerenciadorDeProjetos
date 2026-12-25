@@ -1,8 +1,12 @@
 // Tela Página (editor-de-pagina, fase 1): lista provisória de páginas, até existir a base de
 // dados, e o painel de propriedades da página escolhida (RF-01, RF-05, RF-07).
 // Toda mudança vai direto para o arquivo (RN-04); a tela relê o workspace em seguida.
-import { useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
+import { ask } from "@tauri-apps/plugin-dialog";
+import EditorDeConteudo from "../editor/EditorDeConteudo";
+import { GravacaoAutomatica, mudancaExterna } from "../editor/gravacao";
 import type { Listas, Pagina as PaginaT } from "../types";
 
 interface Props {
@@ -209,7 +213,7 @@ function Propriedades({
         </dd>
       </dl>
 
-      <p className="pagina-vazia">O conteúdo da página poderá ser editado aqui na próxima fase.</p>
+      <Conteudo raiz={raiz} caminho={pagina.caminho} />
     </article>
   );
 }
@@ -298,5 +302,112 @@ function DaLista({
       ))}
       <option value={NOVO}>+ Novo valor…</option>
     </select>
+  );
+}
+
+type Situacao = "salvo" | "pendente" | "salvando" | { erro: string };
+
+/**
+ * Conteúdo da página no editor em blocos (RF-02, RF-04, RF-06). Grava sozinho após a pausa e,
+ * se o arquivo mudar fora do app, recarrega ou pergunta qual versão manter (AD-015).
+ * Montado de novo a cada página (a `key` do painel é o id).
+ */
+function Conteudo({ raiz, caminho }: { raiz: string; caminho: string }) {
+  const [inicial, setInicial] = useState<string | null>(null);
+  const [versao, setVersao] = useState(0);
+  const [situacao, setSituacao] = useState<Situacao>("salvo");
+  const base = useRef(""); // última versão lida ou gravada
+  const atual = useRef(""); // o que está no editor
+  const caminhoAtual = useRef(caminho); // a página pode ser renomeada com o editor aberto
+  caminhoAtual.current = caminho;
+
+  const gravacao = useMemo(
+    () =>
+      new GravacaoAutomatica((texto) => {
+        setSituacao("salvando");
+        invoke("gravar_corpo", { raiz, caminho: caminhoAtual.current, corpo: texto })
+          .then(() => {
+            base.current = texto;
+            setSituacao(atual.current === texto ? "salvo" : "pendente");
+          })
+          .catch((e) => setSituacao({ erro: String(e) }));
+      }),
+    [raiz],
+  );
+
+  function mostrar(texto: string) {
+    base.current = texto;
+    atual.current = texto;
+    setInicial(texto);
+    setVersao((v) => v + 1);
+    setSituacao("salvo");
+  }
+
+  useEffect(() => {
+    let vivo = true;
+    invoke<string>("ler_corpo", { raiz, caminho: caminhoAtual.current })
+      .then((texto) => vivo && mostrar(texto))
+      .catch((e) => vivo && setSituacao({ erro: String(e) }));
+    return () => {
+      vivo = false;
+      gravacao.agora(); // trocar de página não perde o que foi digitado
+    };
+  }, [raiz, gravacao]);
+
+  // Arquivo alterado fora do app com a página aberta (mudancas-externas RF-03).
+  useEffect(() => {
+    let perguntando = false;
+    async function verificar() {
+      if (perguntando) return;
+      let disco: string;
+      try {
+        disco = await invoke<string>("ler_corpo", { raiz, caminho: caminhoAtual.current });
+      } catch {
+        return; // renomeada ou apagada: a lista de páginas cuida disso
+      }
+      const decisao = mudancaExterna(base.current, atual.current, disco);
+      if (decisao === "recarregar") {
+        mostrar(disco);
+      } else if (decisao === "perguntar") {
+        perguntando = true;
+        const manterTeia = await ask(
+          "Esta página foi alterada fora do Teia enquanto você editava.\n\nQual versão você quer manter? A outra será descartada.",
+          { title: "Página alterada fora do Teia", kind: "warning", okLabel: "Manter a do Teia", cancelLabel: "Usar a do arquivo" },
+        );
+        perguntando = false;
+        if (manterTeia) {
+          gravacao.mudou(atual.current);
+          gravacao.agora();
+        } else {
+          gravacao.descartar();
+          mostrar(disco);
+        }
+      }
+    }
+    const parar = listen("workspace-mudou", () => void verificar());
+    return () => void parar.then((f) => f());
+  }, [raiz, gravacao]);
+
+  function mudou(texto: string) {
+    atual.current = texto;
+    if (texto === base.current) {
+      gravacao.descartar();
+      setSituacao("salvo");
+    } else {
+      gravacao.mudou(texto);
+      setSituacao("pendente");
+    }
+  }
+
+  const rotulo =
+    typeof situacao === "object"
+      ? `Não foi possível gravar: ${situacao.erro}`
+      : { salvo: "Salvo", pendente: "Alterações não salvas…", salvando: "Salvando…" }[situacao];
+
+  return (
+    <section className="conteudo-pagina" aria-label="Conteúdo da página">
+      <p className={typeof situacao === "object" ? "conteudo-situacao topo-erro" : "conteudo-situacao"}>{rotulo}</p>
+      {inicial !== null && <EditorDeConteudo key={versao} conteudo={inicial} onMudou={mudou} />}
+    </section>
   );
 }

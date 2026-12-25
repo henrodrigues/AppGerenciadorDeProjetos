@@ -20,6 +20,8 @@ jobs:
           workspaces: src-tauri
       - run: npm ci
       - run: npm run build
+      - name: Testes da interface (editor)
+        run: npm test
       - name: Testes do núcleo
         run: cargo test
         working-directory: src-tauri
