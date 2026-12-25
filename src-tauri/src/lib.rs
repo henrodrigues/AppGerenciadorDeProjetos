@@ -1,5 +1,6 @@
 mod criar;
 mod editar;
+mod imagens;
 mod listas;
 mod vigia;
 mod workspace;
@@ -56,6 +57,18 @@ fn gravar_corpo(raiz: String, caminho: String, corpo: String) -> Result<bool, St
 }
 
 /// Inclui um valor novo na lista de `status` ou `prioridade` (AD-010, AD-045).
+/// Copia uma imagem para `arquivos/<projeto>/` e devolve o caminho para a página (RF-03, AD-034).
+#[tauri::command]
+fn gravar_imagem(raiz: String, caminho: String, nome: String, dados: String) -> Result<String, String> {
+    imagens::gravar_imagem(&PathBuf::from(raiz), &caminho, &nome, &dados)
+}
+
+/// Imagem apontada pela página, como `data:` URL para o editor mostrar.
+#[tauri::command]
+fn ler_imagem(raiz: String, caminho: String, url: String) -> Result<String, String> {
+    imagens::ler_imagem(&PathBuf::from(raiz), &caminho, &url)
+}
+
 #[tauri::command]
 fn incluir_valor(raiz: String, campo: String, valor: String) -> Result<listas::Listas, String> {
     listas::incluir_valor(&PathBuf::from(raiz), &campo, &valor)
@@ -116,6 +129,8 @@ pub fn run() {
             incluir_valor,
             ler_corpo,
             gravar_corpo,
+            gravar_imagem,
+            ler_imagem,
             vigiar_workspace
         ])
         .run(tauri::generate_context!())

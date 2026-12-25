@@ -407,7 +407,7 @@ function Conteudo({ raiz, caminho }: { raiz: string; caminho: string }) {
   return (
     <section className="conteudo-pagina" aria-label="Conteúdo da página">
       <p className={typeof situacao === "object" ? "conteudo-situacao topo-erro" : "conteudo-situacao"}>{rotulo}</p>
-      {inicial !== null && <EditorDeConteudo key={versao} conteudo={inicial} onMudou={mudou} />}
+      {inicial !== null && <EditorDeConteudo key={versao} raiz={raiz} caminho={caminho} conteudo={inicial} onMudou={mudou} />}
     </section>
   );
 }

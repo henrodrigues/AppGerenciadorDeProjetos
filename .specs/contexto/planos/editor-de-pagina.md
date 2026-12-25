@@ -62,11 +62,12 @@ Abrir qualquer página no app, editar as propriedades e o conteúdo em blocos, c
 
 - **Objetivo:** inserir imagens do computador na página.
 - **Passos:**
-  - [ ] Copiar a imagem para `arquivos/<projeto>/` e apontar para ela no Markdown (AD-034)
-  - [ ] Mostrar as imagens no editor
+  - [x] Copiar a imagem para `arquivos/<projeto>/` e apontar para ela no Markdown por caminho relativo (AD-034); nome repetido ganha `-2`, nada é sobrescrito
+  - [x] Mostrar as imagens no editor (bloco de imagem do Crepe; caminhos do workspace lidos pelo Rust, links da internet direto)
+  - [x] Testes: cópia e leitura no Rust; imagem de ida e volta no Markdown (`npm test`)
   - [ ] Testes e CI verde; conferência no app
 - **Pronto quando:** `editor-de-pagina` CA-03 passa.
 
 ## Propostas em aberto
 
-Nenhuma.
+- Colar uma imagem (print) direto no editor com Ctrl+V; hoje a imagem entra pelo bloco "Imagem" do menu `/`.
