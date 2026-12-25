@@ -7,8 +7,12 @@ import "@milkdown/crepe/theme/common/style.css";
 import "@milkdown/crepe/theme/frame-dark.css";
 import { PT_BR } from "./locale";
 import { OPCOES_DE_ESCRITA, paraArquivo } from "./markdown";
+import { imagensDaPagina } from "./imagens";
 
 interface Props {
+  /** Workspace e página, para copiar e mostrar imagens (AD-034). */
+  raiz: string;
+  caminho: string;
   /** Markdown inicial. Para trocar o conteúdo (versão do disco), mude a `key` do componente. */
   conteudo: string;
   onMudou: (markdown: string) => void;
@@ -17,29 +21,37 @@ interface Props {
 /** Eventos que mostram que a mudança veio do usuário, e não do próprio editor ao abrir. */
 const INTERACAO = ["keydown", "beforeinput", "paste", "drop", "pointerdown"] as const;
 
-export default function EditorDeConteudo({ conteudo, onMudou }: Props) {
-  const raiz = useRef<HTMLDivElement>(null);
+export default function EditorDeConteudo({ raiz, caminho, conteudo, onMudou }: Props) {
+  const caixa = useRef<HTMLDivElement>(null);
   const aoMudar = useRef(onMudou);
   aoMudar.current = onMudou;
 
   useEffect(() => {
-    const el = raiz.current;
+    const el = caixa.current;
     if (!el) return;
     let mexeu = false;
     const marcar = () => (mexeu = true);
     INTERACAO.forEach((ev) => el.addEventListener(ev, marcar, true));
 
+    const imagens = imagensDaPagina(raiz, caminho);
     const crepe = new Crepe({
       root: el,
       defaultValue: conteudo,
       locale: PT_BR,
       features: {
-        [Crepe.Feature.ImageBlock]: false, // imagens chegam na fase 3 (AD-034)
         [Crepe.Feature.Latex]: false,
         [Crepe.Feature.AI]: false,
         [Crepe.Feature.Mdx]: false,
         [Crepe.Feature.Frontmatter]: false, // o cabeçalho é editado pelo painel de propriedades
         [Crepe.Feature.TopBar]: false,
+      },
+      featureConfigs: {
+        [Crepe.Feature.ImageBlock]: {
+          onUpload: imagens.enviar,
+          proxyDomURL: imagens.mostrar,
+          // Sem redimensionar: o tamanho iria para o texto alternativo e sujaria o Markdown.
+          resizable: false,
+        },
       },
     });
     crepe.editor.config((ctx) => ctx.update(remarkStringifyOptionsCtx, (o) => ({ ...o, ...OPCOES_DE_ESCRITA })));
@@ -53,7 +65,7 @@ export default function EditorDeConteudo({ conteudo, onMudou }: Props) {
       INTERACAO.forEach((ev) => el.removeEventListener(ev, marcar, true));
       void criado.then(() => crepe.destroy());
     };
-  }, [conteudo]);
+  }, [conteudo, raiz, caminho]);
 
-  return <div className="editor-conteudo" ref={raiz} />;
+  return <div className="editor-conteudo" ref={caixa} />;
 }

@@ -94,6 +94,7 @@ Um problema que não se agrupa com nenhum outro vira uma **issue simples**, sem 
 | Fases acopladas | Se duas fases só funcionam juntas, ficam na mesma branch e no mesmo PR |
 | CI | O PR roda `.github/workflows/ci.yml`. Mescle só com o CI verde |
 | Revisão | Trabalhando sozinho, o PR é uma autorrevisão: leia o diff antes do merge, sem esperar aprovação |
+| Autonomia da IA | A IA cria branches, faz commit, push, abre PR e faz merge sem pedir permissão; merge só com CI verde e, se a fase muda o que se vê no app, depois do teste manual do usuário. Para começar uma fase ou atividade nova, pede permissão antes (`contexto/REGRAS.md`, Módulo: GitHub) |
 
 ---
 

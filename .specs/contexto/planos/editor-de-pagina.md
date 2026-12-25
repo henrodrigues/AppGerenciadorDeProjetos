@@ -32,8 +32,8 @@ Abrir qualquer página no app, editar as propriedades e o conteúdo em blocos, c
 | # | Fase | Sub-issue | Branch | Status | Atualizado |
 |---|---|---|---|---|---|
 | 1 | Propriedades | #20 | `feat/20-propriedades-da-pagina` | concluída (PR #23) | 25/12/2026 |
-| 2 | Conteúdo em blocos | #21 | `feat/21-conteudo-em-blocos` | em desenvolvimento | 25/12/2026 |
-| 3 | Imagens | #22 | — | não iniciada | — |
+| 2 | Conteúdo em blocos | #21 | `feat/21-conteudo-em-blocos` | concluída (PR #24) | 25/12/2026 |
+| 3 | Imagens | #22 | `feat/22-imagens` | concluída (PR #25) | 25/12/2026 |
 
 ### Fase 1 — Propriedades
 
@@ -62,11 +62,12 @@ Abrir qualquer página no app, editar as propriedades e o conteúdo em blocos, c
 
 - **Objetivo:** inserir imagens do computador na página.
 - **Passos:**
-  - [ ] Copiar a imagem para `arquivos/<projeto>/` e apontar para ela no Markdown (AD-034)
-  - [ ] Mostrar as imagens no editor
-  - [ ] Testes e CI verde; conferência no app
+  - [x] Copiar a imagem para `arquivos/<projeto>/` e apontar para ela no Markdown por caminho relativo (AD-034); nome repetido ganha `-2`, nada é sobrescrito
+  - [x] Mostrar as imagens no editor (bloco de imagem do Crepe; caminhos do workspace lidos pelo Rust, links da internet direto)
+  - [x] Testes: cópia e leitura no Rust; imagem de ida e volta no Markdown (`npm test`)
+  - [x] Testes e CI verde; conferência no app (25/12/2026: inserir imagem, cópia em `arquivos/<projeto>/`, caminho no arquivo, nome repetido com `-2` e reabrir a página)
 - **Pronto quando:** `editor-de-pagina` CA-03 passa.
 
 ## Propostas em aberto
 
-Nenhuma.
+- Colar uma imagem (print) direto no editor com Ctrl+V; hoje a imagem entra pelo bloco "Imagem" do menu `/`.

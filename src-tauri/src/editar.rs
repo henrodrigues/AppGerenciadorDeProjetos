@@ -94,7 +94,7 @@ pub fn trocar_corpo(texto: &str, corpo: &str) -> Option<String> {
     Some(format!("{prefixo}{junta}{corpo}"))
 }
 
-fn arquivo_da_pagina(raiz: &Path, caminho: &str) -> Result<PathBuf, String> {
+pub(crate) fn arquivo_da_pagina(raiz: &Path, caminho: &str) -> Result<PathBuf, String> {
     let seguro = caminho.starts_with("projetos/")
         && caminho.ends_with(".md")
         && !caminho.split(['/', '\\']).any(|p| p == ".." || p.is_empty());
