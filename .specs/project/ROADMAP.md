@@ -35,8 +35,8 @@ O M1 está completo: as telas Página e Base de dados funcionam; Teia, Kanban e 
 
 | Slug | Descrição | Depende de | Status |
 |---|---|---|---|
-| marcar-parte-tarefa | Definir se a página é parte ou tarefa; tarefa pode virar parte (`docs/ESPECIFICACAO.md:15`, `:30`) | base-de-dados | planejada |
-| kanban-da-parte | Kanban por parte, com colunas personalizadas (`docs/ESPECIFICACAO.md:29`) e botão de nova tarefa (AD-029) [PENDENTE: Q-025] | marcar-parte-tarefa | planejada |
+| [marcar-parte-tarefa](../features/marcar-parte-tarefa/spec.md) | Tarefa isolada vira parte; o arquivo vai para `partes/` (AD-049) | base-de-dados | em desenvolvimento (#35) |
+| [kanban-da-parte](../features/kanban-da-parte/spec.md) | Kanban por parte; colunas = valores de status (AD-048), personalizáveis [PENDENTE: Q-041]; botão de nova tarefa (AD-029) | marcar-parte-tarefa | em desenvolvimento (#35) |
 | parte-aninhada | Criar parte terciária (e seguintes) a partir de um cartão (`docs/ESPECIFICACAO.md:28`) | kanban-da-parte | planejada |
 | excluir-parte | Excluir parte e decidir o destino do que está dentro (`docs/ESPECIFICACAO.md:30`) [PENDENTE: Q-024] | kanban-da-parte | planejada |
 
