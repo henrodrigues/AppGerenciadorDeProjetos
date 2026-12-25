@@ -158,7 +158,7 @@ pub(crate) fn arquivo_da_pagina(raiz: &Path, caminho: &str) -> Result<PathBuf, S
 }
 
 /// Valor pronto para o cabeçalho, ou `None` para tirar a propriedade.
-fn valor_em_yaml(campo: &str, valor: Option<&Valor>) -> Result<Option<String>, String> {
+pub(crate) fn valor_em_yaml(campo: &str, valor: Option<&Valor>) -> Result<Option<String>, String> {
     if !EDITAVEIS.contains(&campo) {
         return Err(format!("a propriedade `{campo}` não pode ser editada aqui"));
     }

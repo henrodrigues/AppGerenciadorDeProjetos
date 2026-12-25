@@ -32,7 +32,7 @@ Transformar tarefas em partes e gerir as tarefas de cada parte num Kanban cujas 
 |---|---|---|---|---|---|
 | 1 | Tarefa vira parte | #36 | `feat/36-tarefa-vira-parte` | concluída (PR #40) | 25/12/2026 |
 | 2 | Kanban da parte | #37 | `feat/37-kanban-da-parte` | concluída (PR #41) | 25/12/2026 |
-| 3 | Nova tarefa e arrastar cartões | #38 | — | não iniciada | — |
+| 3 | Nova tarefa e arrastar cartões | #38 | `feat/38-arrastar-e-nova-tarefa` | em desenvolvimento | 25/12/2026 |
 | 4 | Colunas personalizadas | #39 | — | não iniciada | — |
 
 ### Fase 1 — Tarefa vira parte
@@ -61,9 +61,9 @@ Transformar tarefas em partes e gerir as tarefas de cada parte num Kanban cujas 
 
 - **Objetivo:** criar tarefas na parte e mudar o status arrastando.
 - **Passos:**
-  - [ ] Arrastar cartão entre colunas grava o `status`
-  - [ ] Botão de nova tarefa cria a página em `tarefas/` ligada à parte, com o status da coluna
-  - [ ] Valor de status de fora da lista ganha coluna
+  - [x] Arrastar cartão entre colunas grava o `status` (arrastar nativo do WebView; `dragDropEnabled: false` no Tauri)
+  - [x] Botão de nova tarefa cria a página em `tarefas/` ligada à parte, com o status da coluna
+  - [x] Valor de status de fora da lista ganha coluna
   - [ ] Testes e CI verde; conferência no app
 - **Pronto quando:** `kanban-da-parte` CA-05 a CA-08 passam.
 
