@@ -1,10 +1,10 @@
 # Diário de atividades
 
-**Em foco agora:** Base de dados · Fase 2 — Nova linha
+**Em foco agora:** Base de dados · Fase 3 — Filtrar, ordenar e buscar
 
 | Atividade | Fase atual | Status | Última atualização | Próximo passo | Issue | Plano |
 |---|---|---|---|---|---|---|
-| Base de dados | Fase 2 — Nova linha | em desenvolvimento | 25/12/2026 | Botão de nova linha (tarefa ou parte); teste manual do PR | #27 (fase: #29) | [plano](planos/base-de-dados.md) |
+| Base de dados | Fase 3 — Filtrar, ordenar e buscar | em desenvolvimento | 25/12/2026 | Fase 2 concluída (PR #32); pedir permissão para iniciar a fase 3 | #27 (fase: #30) | [plano](planos/base-de-dados.md) |
 | Editor de página | Fase 3 — Imagens | resolvida | 25/12/2026 | Concluída e validada pelo usuário; próxima atividade: Base de dados | #19 | [plano](planos/editor-de-pagina.md) |
 | Criar projeto | Fase 1 — Painel "Criar novo" | resolvida | 23/12/2026 | Concluída; próxima atividade: Editor de página | #17 | [plano](planos/criar-projeto.md) |
 | Refletir mudanças externas | Fase 2 — Vigia de arquivos | resolvida | 23/12/2026 | Concluída; próxima atividade a escolher | #11 | [plano](planos/refletir-mudancas-externas.md) |
