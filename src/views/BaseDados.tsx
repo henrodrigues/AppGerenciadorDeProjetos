@@ -34,12 +34,23 @@ interface Props {
   onEscolherProjeto: (id: string) => void;
   /** Abre a página na aba Página (RF-08). */
   onAbrir: (id: string) => void;
+  /** Abre o Kanban da parte (AD-050). */
+  onAbrirKanban: (id: string) => void;
   onMudou: () => Promise<void>;
 }
 
 const TIPOS: Record<Pagina["tipo"], string> = { primaria: "Projeto", parte: "Parte", tarefa: "Tarefa" };
 
-export default function BaseDados({ raiz, paginas, listas, projeto, onEscolherProjeto, onAbrir, onMudou }: Props) {
+export default function BaseDados({
+  raiz,
+  paginas,
+  listas,
+  projeto,
+  onEscolherProjeto,
+  onAbrir,
+  onAbrirKanban,
+  onMudou,
+}: Props) {
   const lista = projetos(paginas);
   const primaria = lista.find((p) => p.id === projeto) ?? lista[0];
   const edicao = useEdicao(raiz, listas, onMudou);
@@ -231,6 +242,16 @@ export default function BaseDados({ raiz, paginas, listas, projeto, onEscolherPr
                         return edicao.renomear(p, t);
                       }}
                     />
+                    {p.tipo === "parte" && (
+                      <button
+                        type="button"
+                        className="base-kanban"
+                        title="Abrir o Kanban desta parte"
+                        onClick={() => onAbrirKanban(p.id)}
+                      >
+                        Abrir Kanban
+                      </button>
+                    )}
                   </div>
                 </td>
                 {/* só tarefa isolada muda de tipo, e só para parte (AD-049); id não aparece (AD-004) */}

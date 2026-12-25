@@ -56,6 +56,7 @@ AD-001 a AD-008 vêm dos documentos do autor original e do código. A partir de 
 | AD-047 | 2026-12-25 | A grade da base de dados fica na aba Base de dados, com um seletor de projeto; clicar no título de uma linha abre a página na aba Página | Usa a tela que já existe na navegação | Escolha do responsável |
 | AD-048 | 2026-12-25 | As colunas do Kanban de uma parte começam com os valores da lista de status, na ordem da lista; a coluna de um cartão é o `status` da tarefa, e arrastar o cartão muda o `status`. Substitui a propriedade `coluna` de `docs/ESPECIFICACAO.md:55` | Kanban e base mostram o mesmo dado, como a visão "Por status" do Notion | Q-025 (colunas personalizadas: Q-041) |
 | AD-049 | 2026-12-25 | No M2, tarefa isolada vira parte pela célula Tipo ou pelo painel da página, com confirmação; o arquivo sai de `tarefas/` e vai para `partes/`, com o mesmo `id`. Parte não volta a ser tarefa | A pasta continua indicando o tipo (AD-038); destrava o que AD-046 travou no M1 | Q-040 |
+| AD-050 | 2026-12-25 | A aba Kanban tem um seletor de projeto (o mesmo da Base de dados) e um seletor de parte; linhas de parte na grade e o painel da página de uma parte têm o atalho "Abrir Kanban" | Mesmo padrão da base (AD-047), com caminho direto de onde a parte aparece | Escolha do responsável |
 
 ## Bloqueios
 

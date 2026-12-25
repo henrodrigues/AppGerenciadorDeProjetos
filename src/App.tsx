@@ -73,6 +73,16 @@ export default function App() {
   const [criando, setCriando] = useState(false);
   const [paginaAberta, setPaginaAberta] = useState<string | null>(null);
   const [projetoDaBase, setProjetoDaBase] = useState<string | null>(null);
+  const [parteDoKanban, setParteDoKanban] = useState<string | null>(null);
+
+  /** Atalho "Abrir Kanban" (AD-050): escolhe o projeto e a parte e vai para a aba Kanban. */
+  function abrirKanban(id: string) {
+    const parte = aberto?.paginas.find((p) => p.id === id);
+    if (!parte) return;
+    setProjetoDaBase(parte.projeto);
+    setParteDoKanban(parte.id);
+    setVisao("kanban");
+  }
   const [ultimo, setUltimo] = useState(() => localStorage.getItem(CHAVE_ULTIMO));
 
   async function carregar(raiz: string) {
@@ -228,10 +238,24 @@ export default function App() {
                     setPaginaAberta(id);
                     setVisao("pagina");
                   }}
+                  onAbrirKanban={abrirKanban}
                   onMudou={() => reler(aberto.raiz).catch((e) => setErro(String(e)))}
                 />
               )}
-              {visao === "kanban" && <Kanban />}
+              {visao === "kanban" && (
+                <Kanban
+                  paginas={aberto.paginas}
+                  listas={aberto.listas}
+                  projeto={projetoDaBase}
+                  parte={parteDoKanban}
+                  onEscolherProjeto={setProjetoDaBase}
+                  onEscolherParte={setParteDoKanban}
+                  onAbrir={(id) => {
+                    setPaginaAberta(id);
+                    setVisao("pagina");
+                  }}
+                />
+              )}
               {visao === "pagina" && (
                 <Pagina
                   raiz={aberto.raiz}
@@ -239,6 +263,7 @@ export default function App() {
                   listas={aberto.listas}
                   escolhida={paginaAberta}
                   onEscolher={setPaginaAberta}
+                  onAbrirKanban={abrirKanban}
                   onMudou={() => reler(aberto.raiz).catch((e) => setErro(String(e)))}
                 />
               )}

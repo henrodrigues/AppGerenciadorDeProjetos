@@ -50,11 +50,12 @@ Transformar tarefas em partes e gerir as tarefas de cada parte num Kanban cujas 
 
 - **Objetivo:** ver as tarefas de uma parte em colunas por status.
 - **Passos:**
-  - [ ] Confirmar com o usuário como escolher a parte na aba Kanban (RF-01)
-  - [ ] Colunas "Sem status" + valores da lista, cartões com etiquetas
-  - [ ] Clique no cartão abre a página
+  - [x] Confirmar com o usuário como escolher a parte na aba Kanban (RF-01): seletores + atalho "Abrir Kanban" (AD-050)
+  - [x] Seletores de projeto e de parte; atalhos na grade e no painel
+  - [x] Colunas "Sem status" + valores da lista, cartões com etiquetas
+  - [x] Clique no cartão abre a página
   - [ ] Testes e CI verde; conferência no app
-- **Pronto quando:** `kanban-da-parte` CA-01 a CA-04 passam.
+- **Pronto quando:** `kanban-da-parte` CA-01 a CA-04 e CA-10 passam.
 
 ### Fase 3 — Nova tarefa e arrastar cartões
 
@@ -76,4 +77,4 @@ Transformar tarefas em partes e gerir as tarefas de cada parte num Kanban cujas 
 
 ## Propostas em aberto
 
-- Na aba Kanban, um seletor de projeto e de parte, como o seletor de projeto da base (AD-047), e um atalho "Abrir Kanban" nas linhas de parte da grade. A confirmar no início da fase 2.
+Nenhuma.

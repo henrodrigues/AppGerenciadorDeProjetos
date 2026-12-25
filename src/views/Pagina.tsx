@@ -17,13 +17,15 @@ interface Props {
   /** Página aberta (id), guardada pelo App para a base de dados poder abrir uma página. */
   escolhida: string | null;
   onEscolher: (id: string) => void;
+  /** Abre o Kanban da parte (AD-050). */
+  onAbrirKanban: (id: string) => void;
   /** Relê o workspace depois de gravar. */
   onMudou: () => Promise<void>;
 }
 
 const TIPOS: Record<PaginaT["tipo"], string> = { primaria: "Página do projeto", parte: "Parte", tarefa: "Tarefa" };
 
-export default function Pagina({ raiz, paginas, listas, escolhida, onEscolher, onMudou }: Props) {
+export default function Pagina({ raiz, paginas, listas, escolhida, onEscolher, onAbrirKanban, onMudou }: Props) {
   const pagina = paginas.find((p) => p.id === escolhida);
 
   return (
@@ -37,6 +39,7 @@ export default function Pagina({ raiz, paginas, listas, escolhida, onEscolher, o
             pagina={pagina}
             projeto={paginas.find((p) => p.id === pagina.projeto && p.tipo === "primaria")}
             listas={listas}
+            onAbrirKanban={onAbrirKanban}
             onMudou={onMudou}
           />
         ) : (
@@ -105,12 +108,14 @@ function Propriedades({
   pagina,
   projeto,
   listas,
+  onAbrirKanban,
   onMudou,
 }: {
   raiz: string;
   pagina: PaginaT;
   projeto?: PaginaT;
   listas: Listas;
+  onAbrirKanban: (id: string) => void;
   onMudou: () => Promise<void>;
 }) {
   const edicao = useEdicao(raiz, listas, onMudou);
@@ -146,6 +151,11 @@ function Propriedades({
             className="prop-fixa"
             onVirarParte={() => edicao.virarParte(pagina)}
           />
+          {pagina.tipo === "parte" && (
+            <button type="button" className="botao prop-kanban" onClick={() => onAbrirKanban(pagina.id)}>
+              Abrir Kanban
+            </button>
+          )}
         </dd>
         {!primaria && (
           <>
