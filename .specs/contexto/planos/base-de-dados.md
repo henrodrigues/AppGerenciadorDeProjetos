@@ -32,7 +32,7 @@ Ver e gerir as partes e as tarefas isoladas de cada projeto numa grade no estilo
 |---|---|---|---|---|---|
 | 1 | Grade e edição nas células | #28 | `feat/28-grade-da-base` | concluída (PR #31) | 25/12/2026 |
 | 2 | Nova linha | #29 | `feat/29-nova-linha` | concluída (PR #32) | 25/12/2026 |
-| 3 | Filtrar, ordenar e buscar | #30 | — | não iniciada | — |
+| 3 | Filtrar, ordenar e buscar | #30 | `feat/30-filtrar-ordenar-buscar` | em desenvolvimento | 25/12/2026 |
 
 ### Fase 1 — Grade e edição nas células
 
@@ -59,9 +59,9 @@ Ver e gerir as partes e as tarefas isoladas de cada projeto numa grade no estilo
 
 - **Objetivo:** encontrar linhas rápido sem mexer nos arquivos.
 - **Passos:**
-  - [ ] Filtro por valor de propriedade
-  - [ ] Ordenar por coluna (crescente e decrescente)
-  - [ ] Busca no título e nos valores das propriedades (AD-028)
+  - [x] Filtro por valor de propriedade (status, prioridade e tags; somam-se; opção "sem valor")
+  - [x] Ordenar por coluna (crescente e decrescente; clique no cabeçalho; vazios no fim)
+  - [x] Busca no título e nos valores das propriedades (AD-028; sem acentos nem maiúsculas)
   - [ ] Testes e CI verde; conferência no app
 - **Pronto quando:** CA-04, 05, 06 e 11 passam.
 

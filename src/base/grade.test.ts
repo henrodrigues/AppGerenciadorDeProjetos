@@ -1,7 +1,8 @@
 // Testes das regras da grade (base-de-dados CA-01 a CA-03).
 import { describe, expect, test } from "vitest";
 import type { Pagina } from "../types";
-import { colunasDaBase, corDaEtiqueta, linhasDaBase, projetos } from "./grade";
+import { buscar, colunasDaBase, corDaEtiqueta, filtrar, linhasDaBase, opcoesDoFiltro, ordenar, projetos } from "./grade";
+import type { Listas } from "../types";
 
 const pg = (id: string, titulo: string, tipo: Pagina["tipo"], pai?: string, extra: Partial<Pagina> = {}): Pagina => ({
   id,
@@ -58,5 +59,88 @@ describe("Grade da base de dados", () => {
   test("projetos em ordem de título", () => {
     const ps = [pg("2", "Zeta", "primaria"), pg("1", "Alfa", "primaria"), pg("t", "T", "tarefa", "1")];
     expect(projetos(ps).map((p) => p.titulo)).toEqual(["Alfa", "Zeta"]);
+  });
+});
+
+describe("Filtrar, ordenar e buscar", () => {
+  const listas: Listas = { status: ["A fazer", "Em andamento", "Concluído"], prioridade: ["Alta", "Média", "Baixa"] };
+  const linhas = [
+    pg("1", "Roteiro", "tarefa", "P", { status: "Em andamento", prazo: "2027-02-10" }),
+    pg("2", "Gravação", "tarefa", "P", { status: "A fazer", tags: ["roteiro"], prazo: "2027-01-05", prioridade: "Baixa" }),
+    pg("3", "Edição", "tarefa", "P", { status: "Em andamento", prioridade: "Alta" }),
+    pg("4", "Trilha", "parte", "P", { tags: ["música"], prazo: "2027-03-01", prioridade: "Média" }),
+  ];
+  const titulos = (ps: { titulo: string }[]) => ps.map((p) => p.titulo);
+
+  test("CA-04: filtrar status = Em andamento", () => {
+    expect(titulos(filtrar(linhas, { status: "Em andamento" }))).toEqual(["Roteiro", "Edição"]);
+  });
+
+  test("filtros se somam; tag e sem valor", () => {
+    expect(titulos(filtrar(linhas, { status: "Em andamento", prioridade: "Alta" }))).toEqual(["Edição"]);
+    expect(titulos(filtrar(linhas, { tags: "roteiro" }))).toEqual(["Gravação"]);
+    expect(titulos(filtrar(linhas, { status: "" }))).toEqual(["Trilha"]);
+    expect(titulos(filtrar(linhas, { tags: "" }))).toEqual(["Roteiro", "Edição"]);
+  });
+
+  test("opções do filtro: a lista e os valores usados", () => {
+    expect(opcoesDoFiltro("status", [...linhas, pg("5", "X", "tarefa", "P", { status: "Pausado" })], listas)).toEqual([
+      "A fazer",
+      "Em andamento",
+      "Concluído",
+      "Pausado",
+    ]);
+    expect(opcoesDoFiltro("tags", linhas, listas)).toEqual(["música", "roteiro"]);
+  });
+
+  test("CA-05: ordenar por prazo, crescente e depois decrescente; sem prazo no fim", () => {
+    expect(titulos(ordenar(linhas, { coluna: "prazo", crescente: true }, listas))).toEqual([
+      "Gravação",
+      "Roteiro",
+      "Trilha",
+      "Edição",
+    ]);
+    expect(titulos(ordenar(linhas, { coluna: "prazo", crescente: false }, listas))).toEqual([
+      "Trilha",
+      "Roteiro",
+      "Gravação",
+      "Edição",
+    ]);
+  });
+
+  test("prioridade segue a ordem da lista; título em ordem alfabética", () => {
+    expect(titulos(ordenar(linhas, { coluna: "prioridade", crescente: true }, listas))).toEqual([
+      "Edição",
+      "Trilha",
+      "Gravação",
+      "Roteiro",
+    ]);
+    expect(titulos(ordenar(linhas, { coluna: "titulo", crescente: true }, listas))).toEqual([
+      "Edição",
+      "Gravação",
+      "Roteiro",
+      "Trilha",
+    ]);
+  });
+
+  test("CA-06: busca no título e nas propriedades, não no texto", () => {
+    // a terceira página tem "roteiro" só no corpo, que a grade nem recebe
+    const comCorpo = [...linhas, pg("6", "Reunião", "tarefa", "P")];
+    expect(titulos(buscar(comCorpo, "roteiro"))).toEqual(["Roteiro", "Gravação"]);
+  });
+
+  test("busca ignora acentos e maiúsculas; vazia mostra tudo", () => {
+    expect(titulos(buscar(linhas, "EDICAO"))).toEqual(["Edição"]);
+    expect(titulos(buscar(linhas, "musica"))).toEqual(["Trilha"]);
+    expect(titulos(buscar(linhas, "2027-01"))).toEqual(["Gravação"]);
+    expect(buscar(linhas, "  ")).toHaveLength(4);
+  });
+
+  test("CA-11: nada disso muda as linhas", () => {
+    const copia = JSON.stringify(linhas);
+    filtrar(linhas, { status: "A fazer" });
+    ordenar(linhas, { coluna: "prazo", crescente: false }, listas);
+    buscar(linhas, "x");
+    expect(JSON.stringify(linhas)).toBe(copia);
   });
 });
