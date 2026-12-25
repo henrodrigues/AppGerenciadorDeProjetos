@@ -1,0 +1,70 @@
+# Base de dados
+
+| Campo | Valor |
+|---|---|
+| Slug | `base-de-dados` |
+| Issue pai | #27 |
+| Status | em desenvolvimento |
+| Criado em | 25/12/2026 |
+| Última atualização | 25/12/2026 |
+| Pesquisa / spec | `.specs/features/base-de-dados/spec.md` |
+
+## Objetivo
+
+Ver e gerir as partes e as tarefas isoladas de cada projeto numa grade no estilo do Notion, editável nas células, com tudo gravado nos arquivos das páginas.
+
+## Problemas que esta atividade resolve
+
+- P1 — Não há como ver as páginas de um projeto organizadas em linhas e colunas (`base-de-dados` RF-01 a RF-03, RF-08).
+- P2 — Editar propriedades exige abrir página por página (RF-09, RN-03, RN-05).
+- P3 — Não há como criar tarefas isoladas e partes pelo app (RF-07, AD-037, AD-046).
+- P4 — Não há como filtrar, ordenar nem buscar as páginas de um projeto (RF-04 a RF-06, RN-04).
+
+## DoD do conjunto
+
+- [ ] `base-de-dados` CA-01 a CA-15 passam (testes automáticos ou conferência no app).
+- [ ] CI verde na `main`.
+- [ ] Conferido no app: abrir a base de um projeto, editar células, criar tarefa e parte, filtrar, ordenar, buscar e abrir os arquivos num editor de texto comum.
+
+## Fases
+
+| # | Fase | Sub-issue | Branch | Status | Atualizado |
+|---|---|---|---|---|---|
+| 1 | Grade e edição nas células | #28 | `feat/28-grade-da-base` | em desenvolvimento | 25/12/2026 |
+| 2 | Nova linha | #29 | — | não iniciada | — |
+| 3 | Filtrar, ordenar e buscar | #30 | — | não iniciada | — |
+
+### Fase 1 — Grade e edição nas células
+
+- **Objetivo:** mostrar a base de um projeto na aba Base de dados e editar as propriedades nas células.
+- **Passos:**
+  - [ ] Seletor de projeto na aba Base de dados (AD-047)
+  - [ ] Grade: uma linha por página filha direta da primária; colunas = título + `propriedades` da primária (AD-043)
+  - [ ] Etiquetas coloridas para `status`, `prioridade` e `tags`
+  - [ ] Edição nas células, reaproveitando `gravar_propriedade` e `renomear_pagina`; `id` e `tipo` só leitura (AD-004, AD-046)
+  - [ ] Clicar no título abre a página na aba Página
+  - [ ] Testes e CI verde; conferência no app
+- **Pronto quando:** CA-01, 02, 03, 08, 09, 10, 12, 13 e 15 passam.
+
+### Fase 2 — Nova linha
+
+- **Objetivo:** criar tarefas isoladas e partes pela grade.
+- **Passos:**
+  - [ ] Botão de nova linha pergunta "tarefa ou parte" (AD-037, AD-046)
+  - [ ] Comando que cria o arquivo em `tarefas/` ou `partes/` com `id`, `tipo`, `pai` e `projeto`
+  - [ ] Testes e CI verde; conferência no app
+- **Pronto quando:** CA-07 e CA-14 passam.
+
+### Fase 3 — Filtrar, ordenar e buscar
+
+- **Objetivo:** encontrar linhas rápido sem mexer nos arquivos.
+- **Passos:**
+  - [ ] Filtro por valor de propriedade
+  - [ ] Ordenar por coluna (crescente e decrescente)
+  - [ ] Busca no título e nos valores das propriedades (AD-028)
+  - [ ] Testes e CI verde; conferência no app
+- **Pronto quando:** CA-04, 05, 06 e 11 passam.
+
+## Propostas em aberto
+
+Nenhuma.

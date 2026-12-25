@@ -52,6 +52,8 @@ AD-001 a AD-008 vêm dos documentos do autor original e do código. A partir de 
 | AD-043 | 2026-12-23 | As propriedades que viram colunas da base ficam no cabeçalho da página primária, no campo `propriedades` (ex.: `propriedades: [status, prioridade, prazo, tags]`). O painel "Criar novo" oferece `status`, `prioridade`, `prazo`, `tags` e `criado`; as quatro primeiras vêm marcadas | Arquivos são a fonte da verdade (AD-002); editável fora do app | Escolha do responsável (detalha AD-036) |
 | AD-044 | 2026-12-23 | O editor de conteúdo usa o Milkdown (ProseMirror com Markdown como formato de origem) | É o que mais respeita o Markdown do arquivo, inclusive o escrito fora do app (AD-002, AD-013) | Escolha do responsável |
 | AD-045 | 2026-12-23 | As listas de valores de `status` e `prioridade` ficam em `.app/listas.yaml`, editável à mão. Padrão: status [A fazer, Em andamento, Feito]; prioridade [Alta, Média, Baixa]. Se o arquivo sumir, o app o recria com o padrão mais os valores já usados nas páginas (AD-039) | Ordem e valores escolhidos pelo usuário; nada se perde se `.app/` for apagada (AD-007) | Escolha do responsável (detalha AD-010) |
+| AD-046 | 2026-12-25 | No M1, o botão de nova linha pergunta se é tarefa ou parte; a coluna `tipo` fica travada até o M2 | Atende AD-037 sem antecipar a transformação de tarefa em parte | Q-037 |
+| AD-047 | 2026-12-25 | A grade da base de dados fica na aba Base de dados, com um seletor de projeto; clicar no título de uma linha abre a página na aba Página | Usa a tela que já existe na navegação | Escolha do responsável |
 
 ## Bloqueios
 

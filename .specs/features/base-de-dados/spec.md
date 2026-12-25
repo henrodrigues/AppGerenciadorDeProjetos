@@ -3,7 +3,7 @@
 ## Contexto
 A página primária de cada projeto mostra, em linhas e colunas no estilo do Notion, as partes e as tarefas isoladas do projeto (`docs/ESPECIFICACAO.md:38`). Cada linha é uma página (`docs/ESPECIFICACAO.md:15`). O roadmap prevê etiquetas coloridas, filtros, ordenação e busca (`docs/ROADMAP.md:19-20`). Como a página primária não tem Kanban (`docs/ESPECIFICACAO.md:26`), tarefas isoladas e partes nascem por um botão de nova linha na própria base (AD-037); tarefas das partes nascem no Kanban, no M2 (AD-029).
 
-Status: planejada.
+Status: em desenvolvimento (atividade "Base de dados", #27). A grade fica na aba Base de dados, com seletor de projeto (AD-047).
 
 ## Usuários envolvidos
 Usuário único.
@@ -15,10 +15,10 @@ Usuário único.
 - RF-04 — O sistema deve permitir filtrar as linhas pelos valores das propriedades.
 - RF-05 — O sistema deve permitir ordenar as linhas por qualquer coluna.
 - RF-06 — O sistema deve permitir buscar linhas por texto no título e nos valores das propriedades (AD-028).
-- RF-07 — Um botão de nova linha deve criar uma página filha da primária, perguntando se é tarefa ou parte (AD-037). [PENDENTE: Q-037]
+- RF-07 — Um botão de nova linha deve criar uma página filha da primária, perguntando se é tarefa ou parte (AD-037, AD-046).
 - RF-08 — Clicar no título de uma linha deve abrir a página no editor.
 - RF-09 — Todas as propriedades devem ser editáveis direto na célula (AD-011), menos o `id` (AD-004).
-  > Suposição: no M1, a coluna `tipo` também fica bloqueada até o M2 (recomendação de Q-037). [PENDENTE: Q-037]
+  No M1, a coluna `tipo` também fica bloqueada até o M2 (AD-046).
 
 ## Regras de negócio
 - RN-01 — Só aparecem páginas cujo `pai` é a página primária (`docs/ESPECIFICACAO.md:18-20`, `:38`).
@@ -39,7 +39,7 @@ Usuário único.
 - CA-08 (RF-08) — Dada a grade, quando o usuário clica no título de uma linha, então a página abre no editor.
 - CA-09 (RF-09, RN-03) — Dada a grade, quando o usuário muda `status` direto na célula, então o novo valor aparece na grade e no cabeçalho do arquivo da página.
 - CA-10 (RF-09) — Dada a grade, quando o usuário tenta editar o `id` de uma linha, então o campo não permite edição.
-- CA-15 (RF-09) — Dada uma tarefa na grade, quando o usuário tenta mudar `tipo` no M1, então o campo não permite edição. [PENDENTE: Q-037]
+- CA-15 (RF-09) — Dada uma tarefa na grade, quando o usuário tenta mudar `tipo` no M1, então o campo não permite edição (AD-046).
 - CA-11 (RN-04) — Dada a grade filtrada e ordenada, quando o usuário fecha e reabre o workspace, então nenhum arquivo de página foi modificado.
 - CA-12 (RN-02) — Dada uma tarefa isolada cujo `status` foi mudado pela grade, quando a página é aberta no editor, então o painel de propriedades mostra o novo `status`.
 - CA-13 (RN-05) — Dada a linha "Revisar roteiro", quando o usuário muda o título na célula, então o arquivo da página é renomeado e o `id` continua o mesmo.
@@ -50,4 +50,4 @@ Usuário único.
 - Base de dados nas partes (só a página primária tem base de dados, `docs/ESPECIFICACAO.md:26`).
 
 ## Pendências
-- [PENDENTE: Q-037] Tipo da nova linha e coluna `tipo` no M1.
+Nenhuma.
