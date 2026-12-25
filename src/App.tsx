@@ -11,6 +11,7 @@ import Arquivos from "./views/Arquivos";
 import Inicio from "./views/Inicio";
 import Avisos from "./views/Avisos";
 import CriarProjeto from "./views/CriarProjeto";
+import { hoje } from "./datas";
 
 const NAV: { id: Visao; rotulo: string }[] = [
   { id: "teia", rotulo: "Teia" },
@@ -63,12 +64,6 @@ function descreverConversao(aviso: Aviso, c: Conversao, paginas: Workspace["pagi
   return `${tipo} do projeto "${projeto}", ligada à página primária`;
 }
 
-/** Data de hoje no fuso do computador, no formato do cabeçalho (AAAA-MM-DD). */
-function hoje(): string {
-  const d = new Date();
-  const dois = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${dois(d.getMonth() + 1)}-${dois(d.getDate())}`;
-}
 
 export default function App() {
   const [visao, setVisao] = useState<Visao>("teia");

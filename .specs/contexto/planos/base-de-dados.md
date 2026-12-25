@@ -31,7 +31,7 @@ Ver e gerir as partes e as tarefas isoladas de cada projeto numa grade no estilo
 | # | Fase | Sub-issue | Branch | Status | Atualizado |
 |---|---|---|---|---|---|
 | 1 | Grade e edição nas células | #28 | `feat/28-grade-da-base` | concluída (PR #31) | 25/12/2026 |
-| 2 | Nova linha | #29 | — | não iniciada | — |
+| 2 | Nova linha | #29 | `feat/29-nova-linha` | em desenvolvimento | 25/12/2026 |
 | 3 | Filtrar, ordenar e buscar | #30 | — | não iniciada | — |
 
 ### Fase 1 — Grade e edição nas células
@@ -50,8 +50,8 @@ Ver e gerir as partes e as tarefas isoladas de cada projeto numa grade no estilo
 
 - **Objetivo:** criar tarefas isoladas e partes pela grade.
 - **Passos:**
-  - [ ] Botão de nova linha pergunta "tarefa ou parte" (AD-037, AD-046)
-  - [ ] Comando que cria o arquivo em `tarefas/` ou `partes/` com `id`, `tipo`, `pai` e `projeto`
+  - [x] Botão de nova linha pergunta "tarefa ou parte" (AD-037, AD-046)
+  - [x] Comando que cria o arquivo em `tarefas/` ou `partes/` com `id`, `tipo`, `pai`, `projeto` e `criado`; título "Sem título" (repetido ganha número), já em edição na célula
   - [ ] Testes e CI verde; conferência no app
 - **Pronto quando:** CA-07 e CA-14 passam.
 

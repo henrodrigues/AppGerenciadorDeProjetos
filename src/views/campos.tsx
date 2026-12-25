@@ -63,6 +63,7 @@ export function Texto({
       className={className}
       defaultValue={valor}
       autoFocus={autoFocus}
+      onFocus={autoFocus ? (e) => e.currentTarget.select() : undefined}
       aria-label={rotulo}
       placeholder={dica ?? "vazio"}
       onBlur={(e) => void onGravar(e.target.value)}

@@ -99,6 +99,12 @@ fn criar_projeto(raiz: String, nome: String, propriedades: Vec<String>, criado: 
     criar::criar_projeto(&PathBuf::from(raiz), &nome, &propriedades, &criado)
 }
 
+/// Nova linha da base de dados: cria tarefa ou parte ligada à primária (`base-de-dados` RF-07).
+#[tauri::command]
+fn criar_pagina(raiz: String, primaria: String, tipo: String, criado: String) -> Result<String, String> {
+    criar::criar_pagina(&PathBuf::from(raiz), &primaria, &tipo, &criado)
+}
+
 /// Passa a vigiar o workspace aberto (`mudancas-externas` RF-01). A cada mudança de fora,
 /// emite o evento `workspace-mudou` com a raiz, e a interface relê as páginas.
 #[tauri::command]
@@ -124,6 +130,7 @@ pub fn run() {
             preparar_workspace,
             converter_arquivo,
             criar_projeto,
+            criar_pagina,
             gravar_propriedade,
             renomear_pagina,
             incluir_valor,
