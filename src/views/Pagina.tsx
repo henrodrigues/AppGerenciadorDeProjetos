@@ -8,24 +8,27 @@ import { ask } from "@tauri-apps/plugin-dialog";
 import EditorDeConteudo from "../editor/EditorDeConteudo";
 import { GravacaoAutomatica, mudancaExterna } from "../editor/gravacao";
 import type { Listas, Pagina as PaginaT } from "../types";
+import { DaLista, Texto, lerTags, useEdicao } from "./campos";
 
 interface Props {
   raiz: string;
   paginas: PaginaT[];
   listas: Listas;
+  /** Página aberta (id), guardada pelo App para a base de dados poder abrir uma página. */
+  escolhida: string | null;
+  onEscolher: (id: string) => void;
   /** Relê o workspace depois de gravar. */
   onMudou: () => Promise<void>;
 }
 
 const TIPOS: Record<PaginaT["tipo"], string> = { primaria: "Página do projeto", parte: "Parte", tarefa: "Tarefa" };
 
-export default function Pagina({ raiz, paginas, listas, onMudou }: Props) {
-  const [escolhida, setEscolhida] = useState<string | null>(null);
+export default function Pagina({ raiz, paginas, listas, escolhida, onEscolher, onMudou }: Props) {
   const pagina = paginas.find((p) => p.id === escolhida);
 
   return (
     <div className="pagina-tela">
-      <ListaDePaginas paginas={paginas} escolhida={escolhida} onEscolher={setEscolhida} />
+      <ListaDePaginas paginas={paginas} escolhida={escolhida} onEscolher={onEscolher} />
       <div className="pagina-area">
         {pagina ? (
           <Propriedades
@@ -110,31 +113,10 @@ function Propriedades({
   listas: Listas;
   onMudou: () => Promise<void>;
 }) {
-  const [erro, setErro] = useState<string | null>(null);
-
-  async function executar(acao: () => Promise<unknown>) {
-    try {
-      await acao();
-      setErro(null);
-    } catch (e) {
-      setErro(String(e));
-    }
-    await onMudou();
-  }
-
-  const gravar = (campo: string, valor: string | string[] | null) =>
-    executar(() => invoke("gravar_propriedade", { raiz, caminho: pagina.caminho, campo, valor }));
-
-  /** Valor fora da lista entra na lista antes de ir para a página (CA-06). */
-  const gravarDaLista = (campo: "status" | "prioridade", valor: string) =>
-    executar(async () => {
-      const v = valor.trim();
-      if (v && !listas[campo].includes(v)) await invoke("incluir_valor", { raiz, campo, valor: v });
-      await invoke("gravar_propriedade", { raiz, caminho: pagina.caminho, campo, valor: v || null });
-    });
-
-  const renomear = (titulo: string) =>
-    executar(() => invoke("renomear_pagina", { raiz, caminho: pagina.caminho, titulo }));
+  const edicao = useEdicao(raiz, listas, onMudou);
+  const erro = edicao.erro;
+  const gravar = (campo: string, valor: string | string[] | null) => edicao.gravar(pagina, campo, valor);
+  const gravarDaLista = (campo: "status" | "prioridade", valor: string) => edicao.gravarDaLista(pagina, campo, valor);
 
   const primaria = pagina.tipo === "primaria";
 
@@ -150,7 +132,7 @@ function Propriedades({
           className="pagina-titulo"
           valor={pagina.titulo}
           rotulo="Título"
-          onGravar={(t) => (t.trim() && t !== pagina.titulo ? renomear(t) : Promise.resolve())}
+          onGravar={(t) => edicao.renomear(pagina, t)}
         />
       )}
       {erro && <p className="criar-erro topo-erro">{erro}</p>}
@@ -194,10 +176,7 @@ function Propriedades({
             onGravar={(t) =>
               t === pagina.tags.join(", ")
                 ? Promise.resolve()
-                : gravar(
-                    "tags",
-                    t.split(",").map((x) => x.trim()).filter(Boolean),
-                  )
+                : gravar("tags", lerTags(t))
             }
           />
         </dd>
@@ -215,93 +194,6 @@ function Propriedades({
 
       <Conteudo raiz={raiz} caminho={pagina.caminho} />
     </article>
-  );
-}
-
-/** Campo de texto que grava ao sair do campo ou com Enter. */
-function Texto({
-  valor,
-  rotulo,
-  dica,
-  className,
-  onGravar,
-}: {
-  valor: string;
-  rotulo: string;
-  dica?: string;
-  className: string;
-  onGravar: (texto: string) => Promise<void>;
-}) {
-  return (
-    <input
-      className={className}
-      defaultValue={valor}
-      aria-label={rotulo}
-      placeholder={dica ?? "vazio"}
-      onBlur={(e) => void onGravar(e.target.value)}
-      onKeyDown={(e) => {
-        if (e.key === "Enter") e.currentTarget.blur();
-        if (e.key === "Escape") {
-          e.currentTarget.value = valor;
-          e.currentTarget.blur();
-        }
-      }}
-    />
-  );
-}
-
-/** Status e prioridade: escolhe da lista ou digita um valor novo, que entra na lista (AD-010). */
-function DaLista({
-  campo,
-  valor,
-  opcoes,
-  onGravar,
-}: {
-  campo: "status" | "prioridade";
-  valor?: string;
-  opcoes: string[];
-  onGravar: (campo: "status" | "prioridade", valor: string) => Promise<void>;
-}) {
-  const [novo, setNovo] = useState(false);
-  const NOVO = "\u0000novo";
-  if (novo) {
-    return (
-      <input
-        autoFocus
-        className="prop-campo"
-        aria-label={`Novo valor de ${campo}`}
-        placeholder="novo valor; Enter para gravar"
-        onBlur={(e) => {
-          setNovo(false);
-          if (e.target.value.trim()) void onGravar(campo, e.target.value);
-        }}
-        onKeyDown={(e) => {
-          if (e.key === "Enter") e.currentTarget.blur();
-          if (e.key === "Escape") {
-            e.currentTarget.value = "";
-            e.currentTarget.blur();
-          }
-        }}
-      />
-    );
-  }
-  // Valor vindo de fora do app ainda fora da lista aparece mesmo assim (AD-039).
-  const todas = valor && !opcoes.includes(valor) ? [...opcoes, valor] : opcoes;
-  return (
-    <select
-      className="prop-campo"
-      aria-label={campo}
-      value={valor ?? ""}
-      onChange={(e) => (e.target.value === NOVO ? setNovo(true) : void onGravar(campo, e.target.value))}
-    >
-      <option value="">—</option>
-      {todas.map((o) => (
-        <option key={o} value={o}>
-          {o}
-        </option>
-      ))}
-      <option value={NOVO}>+ Novo valor…</option>
-    </select>
   );
 }
 

@@ -38,12 +38,12 @@ Ver e gerir as partes e as tarefas isoladas de cada projeto numa grade no estilo
 
 - **Objetivo:** mostrar a base de um projeto na aba Base de dados e editar as propriedades nas células.
 - **Passos:**
-  - [ ] Seletor de projeto na aba Base de dados (AD-047)
-  - [ ] Grade: uma linha por página filha direta da primária; colunas = título + `propriedades` da primária (AD-043)
-  - [ ] Etiquetas coloridas para `status`, `prioridade` e `tags`
-  - [ ] Edição nas células, reaproveitando `gravar_propriedade` e `renomear_pagina`; `id` e `tipo` só leitura (AD-004, AD-046)
-  - [ ] Clicar no título abre a página na aba Página
-  - [ ] Testes e CI verde; conferência no app
+  - [x] Seletor de projeto na aba Base de dados (AD-047)
+  - [x] Grade: uma linha por página filha direta da primária; colunas = título + `propriedades` da primária (AD-043)
+  - [x] Etiquetas coloridas para `status`, `prioridade` e `tags`
+  - [x] Edição nas células, reaproveitando `gravar_propriedade` e `renomear_pagina`; `id` e `tipo` só leitura (AD-004, AD-046)
+  - [x] Clicar no título (botão ↗ ou ◆ ao lado) abre a página na aba Página
+  - [ ] Testes e CI verde; conferência no app (regras da grade em `src/base/grade.test.ts`)
 - **Pronto quando:** CA-01, 02, 03, 08, 09, 10, 12, 13 e 15 passam.
 
 ### Fase 2 — Nova linha
