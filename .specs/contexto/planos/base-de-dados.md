@@ -4,7 +4,7 @@
 |---|---|
 | Slug | `base-de-dados` |
 | Issue pai | #27 |
-| Status | em desenvolvimento |
+| Status | resolvida |
 | Criado em | 25/12/2026 |
 | Última atualização | 25/12/2026 |
 | Pesquisa / spec | `.specs/features/base-de-dados/spec.md` |
