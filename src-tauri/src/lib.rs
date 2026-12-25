@@ -111,6 +111,12 @@ fn criar_pagina(raiz: String, primaria: String, tipo: String, criado: String) ->
     criar::criar_pagina(&PathBuf::from(raiz), &primaria, &tipo, &criado)
 }
 
+/// Nova tarefa pelo Kanban da parte, com o status da coluna (`kanban-da-parte` RF-07).
+#[tauri::command]
+fn criar_tarefa_da_parte(raiz: String, parte: String, status: Option<String>, criado: String) -> Result<String, String> {
+    criar::criar_tarefa_da_parte(&PathBuf::from(raiz), &parte, status.as_deref(), &criado)
+}
+
 /// Passa a vigiar o workspace aberto (`mudancas-externas` RF-01). A cada mudança de fora,
 /// emite o evento `workspace-mudou` com a raiz, e a interface relê as páginas.
 #[tauri::command]
@@ -137,6 +143,7 @@ pub fn run() {
             converter_arquivo,
             criar_projeto,
             criar_pagina,
+            criar_tarefa_da_parte,
             gravar_propriedade,
             renomear_pagina,
             virar_parte,

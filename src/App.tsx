@@ -244,6 +244,7 @@ export default function App() {
               )}
               {visao === "kanban" && (
                 <Kanban
+                  raiz={aberto.raiz}
                   paginas={aberto.paginas}
                   listas={aberto.listas}
                   projeto={projetoDaBase}
@@ -254,6 +255,7 @@ export default function App() {
                     setPaginaAberta(id);
                     setVisao("pagina");
                   }}
+                  onMudou={() => reler(aberto.raiz).catch((e) => setErro(String(e)))}
                 />
               )}
               {visao === "pagina" && (

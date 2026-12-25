@@ -119,6 +119,12 @@ pub fn criar_pagina(raiz: &Path, primaria: &str, tipo: &str, criado: &str) -> Re
 
     let id = ulid::Ulid::new().to_string();
     let conteudo = format!("---\nid: {id}\ntipo: {tipo}\npai: {pai}\nprojeto: {pai}\ncriado: {criado}\n---\n", pai = pagina.id);
+    criar_sem_titulo(&dir, &format!("projetos/{projeto}/{pasta_tipo}"), &conteudo)
+}
+
+/// Grava a página nova como "Sem título.md", ou "Sem título 2.md" e assim por diante, sem
+/// sobrescrever nada. `rel` é a pasta relativa à raiz; devolve o caminho da página.
+fn criar_sem_titulo(dir: &Path, rel: &str, conteudo: &str) -> Result<String, String> {
     let mut n = 1;
     loop {
         let titulo = if n == 1 { TITULO_NOVO.to_string() } else { format!("{TITULO_NOVO} {n}") };
@@ -131,12 +137,42 @@ pub fn criar_pagina(raiz: &Path, primaria: &str, tipo: &str, criado: &str) -> Re
                     let _ = std::fs::remove_file(dir.join(&nome));
                     return Err(format!("não foi possível criar a página: {e}"));
                 }
-                return Ok(format!("projetos/{projeto}/{pasta_tipo}/{nome}"));
+                return Ok(format!("{rel}/{nome}"));
             }
             Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => n += 1,
             Err(e) => return Err(format!("não foi possível criar a página: {e}")),
         }
     }
+}
+
+/// Nova tarefa pelo Kanban (`kanban-da-parte` RF-07, AD-029): fica em `tarefas/` do projeto,
+/// com `pai` = a parte, `projeto` = o projeto da parte e o `status` da coluna, se houver.
+pub fn criar_tarefa_da_parte(raiz: &Path, parte: &str, status: Option<&str>, criado: &str) -> Result<String, String> {
+    if !data_valida(criado) {
+        return Err(format!("data de criação inválida: {criado}"));
+    }
+    let arquivo = crate::editar::arquivo_da_pagina(raiz, parte)?;
+    let texto = std::fs::read_to_string(&arquivo).map_err(|e| format!("não foi possível ler: {e}"))?;
+    let pagina = interpretar_pagina(parte, &texto)?;
+    if pagina.tipo != TipoPagina::Parte {
+        return Err("as tarefas do Kanban só nascem dentro de uma parte".into());
+    }
+    let projeto = parte.split('/').nth(1).ok_or("caminho inválido")?;
+    let linha_status = match status {
+        Some(s) => crate::editar::valor_em_yaml("status", Some(&crate::editar::Valor::Texto(s.to_string())))?
+            .map(|v| format!("status: {v}\n"))
+            .unwrap_or_default(),
+        None => String::new(),
+    };
+    let dir = raiz.join("projetos").join(projeto).join("tarefas");
+    std::fs::create_dir_all(&dir).map_err(|e| format!("não foi possível criar a pasta tarefas: {e}"))?;
+    let id = ulid::Ulid::new().to_string();
+    let conteudo = format!(
+        "---\nid: {id}\ntipo: tarefa\npai: {pai}\nprojeto: {proj}\ncriado: {criado}\n{linha_status}---\n",
+        pai = pagina.id,
+        proj = pagina.projeto
+    );
+    criar_sem_titulo(&dir, &format!("projetos/{projeto}/tarefas"), &conteudo)
 }
 
 pub(crate) fn data_valida(data: &str) -> bool {
@@ -295,5 +331,37 @@ mod testes {
             assert_eq!(p.criado.as_deref(), Some("2026-12-25"));
             assert_eq!(p.titulo.starts_with("Sem título"), true);
         }
+    }
+
+    /// `kanban-da-parte` CA-07: a tarefa nasce em tarefas/, ligada à parte, com o status da coluna.
+    #[test]
+    fn nova_tarefa_do_kanban_fica_na_parte() {
+        let raiz = workspace_vazio("tarefa-da-parte");
+        let primaria = criar_projeto(&raiz, "Projeto", &padrao(), "2026-12-25").unwrap();
+        let parte = criar_pagina(&raiz, &primaria, "parte", "2026-12-25").unwrap();
+        let t1 = criar_tarefa_da_parte(&raiz, &parte, Some("A fazer"), "2026-12-25").unwrap();
+        let t2 = criar_tarefa_da_parte(&raiz, &parte, Some("Nota: urgente"), "2026-12-25").unwrap();
+        let t3 = criar_tarefa_da_parte(&raiz, &parte, None, "2026-12-25").unwrap();
+        let em_tarefa = criar_tarefa_da_parte(&raiz, &t1, None, "2026-12-25");
+        let na_primaria = criar_tarefa_da_parte(&raiz, &primaria, None, "2026-12-25");
+        let ws = ler_workspace(&raiz).unwrap();
+        std::fs::remove_dir_all(&raiz).unwrap();
+
+        assert_eq!(t1, "projetos/Projeto/tarefas/Sem título.md");
+        assert_eq!(t2, "projetos/Projeto/tarefas/Sem título 2.md");
+        assert!(em_tarefa.is_err() && na_primaria.is_err());
+        assert!(ws.avisos.is_empty(), "{:?}", ws.avisos.first());
+        let id_parte = &ws.paginas.iter().find(|p| p.caminho == parte).unwrap().id;
+        let prim = &ws.paginas.iter().find(|p| p.tipo == TipoPagina::Primaria).unwrap().id;
+        let achar = |c: &str| ws.paginas.iter().find(|p| p.caminho == c).unwrap();
+        for c in [&t1, &t2, &t3] {
+            let p = achar(c);
+            assert_eq!(p.tipo, TipoPagina::Tarefa);
+            assert_eq!(p.pai.as_ref(), Some(id_parte));
+            assert_eq!(&p.projeto, prim);
+        }
+        assert_eq!(achar(&t1).status.as_deref(), Some("A fazer"));
+        assert_eq!(achar(&t2).status.as_deref(), Some("Nota: urgente"));
+        assert_eq!(achar(&t3).status, None);
     }
 }

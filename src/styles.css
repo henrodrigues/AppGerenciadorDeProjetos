@@ -271,6 +271,19 @@ select.etiqueta { padding: 2px 6px; }
   font: inherit; font-size: 13px; cursor: pointer; box-shadow: 0 1px 2px rgb(0 0 0 / 30%);
 }
 .kanban-cartao:hover { border-color: #3a3a3a; background: #242424; }
+.kanban-cartao:focus-visible { outline: 2px solid var(--primaria); outline-offset: 1px; }
+.kanban-arrastado { opacity: 0.4; }
+.kanban-destino { background: #232323; box-shadow: inset 0 0 0 1px var(--primaria); }
+.kanban-cartao-novo { cursor: default; padding: 6px; }
+.kanban-campo {
+  width: 100%; padding: 4px 6px; border: 1px solid var(--borda); border-radius: 6px; background: var(--fundo);
+  color: var(--texto); font: inherit; font-weight: 500;
+}
+.kanban-nova {
+  padding: 6px 8px; border: 0; border-radius: 6px; background: none; color: var(--texto-suave);
+  font: inherit; font-size: 13px; text-align: left; cursor: pointer;
+}
+.kanban-nova:hover { background: #262626; color: var(--texto); }
 .kanban-cartao-titulo { font-weight: 500; line-height: 1.35; overflow-wrap: anywhere; }
 .kanban-detalhes { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 .kanban-prazo { color: var(--texto-suave); font-size: 12px; }
