@@ -30,7 +30,7 @@ Ver e gerir as partes e as tarefas isoladas de cada projeto numa grade no estilo
 
 | # | Fase | Sub-issue | Branch | Status | Atualizado |
 |---|---|---|---|---|---|
-| 1 | Grade e edição nas células | #28 | `feat/28-grade-da-base` | em desenvolvimento | 25/12/2026 |
+| 1 | Grade e edição nas células | #28 | `feat/28-grade-da-base` | concluída (PR #31) | 25/12/2026 |
 | 2 | Nova linha | #29 | — | não iniciada | — |
 | 3 | Filtrar, ordenar e buscar | #30 | — | não iniciada | — |
 
@@ -43,7 +43,7 @@ Ver e gerir as partes e as tarefas isoladas de cada projeto numa grade no estilo
   - [x] Etiquetas coloridas para `status`, `prioridade` e `tags`
   - [x] Edição nas células, reaproveitando `gravar_propriedade` e `renomear_pagina`; `id` e `tipo` só leitura (AD-004, AD-046)
   - [x] Clicar no título (botão ↗ ou ◆ ao lado) abre a página na aba Página
-  - [ ] Testes e CI verde; conferência no app (regras da grade em `src/base/grade.test.ts`)
+  - [x] Testes e CI verde; conferência no app (25/12/2026: projeto escolhido, status, valor novo, prazo, tags, renomear, tipo travado, abrir página e projeto vazio; regras em `src/base/grade.test.ts`)
 - **Pronto quando:** CA-01, 02, 03, 08, 09, 10, 12, 13 e 15 passam.
 
 ### Fase 2 — Nova linha
