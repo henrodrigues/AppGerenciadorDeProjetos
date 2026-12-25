@@ -31,8 +31,8 @@ Abrir qualquer página no app, editar as propriedades e o conteúdo em blocos, c
 
 | # | Fase | Sub-issue | Branch | Status | Atualizado |
 |---|---|---|---|---|---|
-| 1 | Propriedades | #20 | `feat/20-propriedades-da-pagina` | em desenvolvimento | 25/12/2026 |
-| 2 | Conteúdo em blocos | #21 | — | não iniciada | — |
+| 1 | Propriedades | #20 | `feat/20-propriedades-da-pagina` | concluída (PR #23) | 25/12/2026 |
+| 2 | Conteúdo em blocos | #21 | `feat/21-conteudo-em-blocos` | em desenvolvimento | 25/12/2026 |
 | 3 | Imagens | #22 | — | não iniciada | — |
 
 ### Fase 1 — Propriedades
@@ -51,11 +51,11 @@ Abrir qualquer página no app, editar as propriedades e o conteúdo em blocos, c
 
 - **Objetivo:** editar o conteúdo da página em blocos, gravando sozinho.
 - **Passos:**
-  - [ ] Milkdown com os blocos de AD-016 (sem imagens)
-  - [ ] Gravação automática após pausa ajustável (AD-026, RN-06)
-  - [ ] Trechos não reconhecidos preservados e não editáveis (AD-013)
-  - [ ] Página alterada fora do app: recarrega ou pergunta (AD-015)
-  - [ ] Testes e CI verde; conferência no app
+  - [x] Milkdown com os blocos de AD-016 (sem imagens)
+  - [x] Gravação automática após pausa ajustável (AD-026, RN-06)
+  - [x] Trechos não reconhecidos preservados (AD-013): links e callouts do Obsidian, HTML e comentários voltam ao arquivo como estavam; testes de ida e volta no CI (`npm test`)
+  - [x] Página alterada fora do app: recarrega ou pergunta (AD-015)
+  - [x] Testes e CI verde; conferência no app (25/12/2026: escrever, blocos, arquivo conferido e mudança por fora recarregada; a pergunta de conflito, CA-06, ficou só no teste automático por ser difícil de cronometrar à mão)
 - **Pronto quando:** `editor-de-pagina` CA-01 a CA-04, CA-07, CA-10, CA-11, CA-13 e `mudancas-externas` CA-05, CA-06 passam.
 
 ### Fase 3 — Imagens

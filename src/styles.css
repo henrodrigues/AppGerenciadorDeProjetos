@@ -137,3 +137,10 @@ body { margin: 0; }
 select.prop-campo option { background: var(--painel); }
 .prop-fixa { padding: 4px 9px; color: var(--texto-suave); }
 .prop-id { font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+
+/* Conteúdo da página no editor em blocos (editor-de-pagina, fase 2) */
+.conteudo-pagina { position: relative; }
+.conteudo-situacao { position: absolute; top: -20px; right: 0; margin: 0; font-size: 11px; color: var(--texto-suave); }
+.editor-conteudo { min-height: 300px; }
+.editor-conteudo .milkdown { background: transparent; }
+.editor-conteudo .milkdown .ProseMirror { padding-top: 8px; padding-bottom: 120px; }

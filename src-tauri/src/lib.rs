@@ -43,6 +43,18 @@ fn renomear_pagina(raiz: String, caminho: String, titulo: String) -> Result<Stri
     editar::renomear_pagina(&PathBuf::from(raiz), &caminho, &titulo)
 }
 
+/// Conteúdo da página para o editor, sem o cabeçalho (`editor-de-pagina` RF-01).
+#[tauri::command]
+fn ler_corpo(raiz: String, caminho: String) -> Result<String, String> {
+    editar::ler_corpo(&PathBuf::from(raiz), &caminho)
+}
+
+/// Grava o conteúdo vindo do editor; o cabeçalho fica igual (RF-04, AD-013).
+#[tauri::command]
+fn gravar_corpo(raiz: String, caminho: String, corpo: String) -> Result<bool, String> {
+    editar::gravar_corpo(&PathBuf::from(raiz), &caminho, &corpo)
+}
+
 /// Inclui um valor novo na lista de `status` ou `prioridade` (AD-010, AD-045).
 #[tauri::command]
 fn incluir_valor(raiz: String, campo: String, valor: String) -> Result<listas::Listas, String> {
@@ -102,6 +114,8 @@ pub fn run() {
             gravar_propriedade,
             renomear_pagina,
             incluir_valor,
+            ler_corpo,
+            gravar_corpo,
             vigiar_workspace
         ])
         .run(tauri::generate_context!())
