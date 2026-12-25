@@ -3,7 +3,7 @@
 ## Contexto
 A página primária de cada projeto mostra, em linhas e colunas no estilo do Notion, as partes e as tarefas isoladas do projeto (`docs/ESPECIFICACAO.md:38`). Cada linha é uma página (`docs/ESPECIFICACAO.md:15`). O roadmap prevê etiquetas coloridas, filtros, ordenação e busca (`docs/ROADMAP.md:19-20`). Como a página primária não tem Kanban (`docs/ESPECIFICACAO.md:26`), tarefas isoladas e partes nascem por um botão de nova linha na própria base (AD-037); tarefas das partes nascem no Kanban, no M2 (AD-029).
 
-Status: em desenvolvimento (atividade "Base de dados", #27). A grade fica na aba Base de dados, com seletor de projeto (AD-047).
+Status: existente (atividade "Base de dados", #27, PRs #31 a #33). A grade fica na aba Base de dados, com seletor de projeto (AD-047).
 
 ## Usuários envolvidos
 Usuário único.

@@ -1,10 +1,10 @@
 # Diário de atividades
 
-**Em foco agora:** Base de dados · Fase 3 — Filtrar, ordenar e buscar
+**Em foco agora:** nenhuma atividade (próxima: proposta para o M2, aguardando confirmação)
 
 | Atividade | Fase atual | Status | Última atualização | Próximo passo | Issue | Plano |
 |---|---|---|---|---|---|---|
-| Base de dados | Fase 3 — Filtrar, ordenar e buscar | em desenvolvimento | 25/12/2026 | Três fases concluídas (PR #33); validação da atividade pelo usuário | #27 (fase: #30) | [plano](planos/base-de-dados.md) |
+| Base de dados | Fase 3 — Filtrar, ordenar e buscar | resolvida | 25/12/2026 | Concluída e validada pelo usuário; M1 completo | #27 (fase: #30) | [plano](planos/base-de-dados.md) |
 | Editor de página | Fase 3 — Imagens | resolvida | 25/12/2026 | Concluída e validada pelo usuário; próxima atividade: Base de dados | #19 | [plano](planos/editor-de-pagina.md) |
 | Criar projeto | Fase 1 — Painel "Criar novo" | resolvida | 23/12/2026 | Concluída; próxima atividade: Editor de página | #17 | [plano](planos/criar-projeto.md) |
 | Refletir mudanças externas | Fase 2 — Vigia de arquivos | resolvida | 23/12/2026 | Concluída; próxima atividade a escolher | #11 | [plano](planos/refletir-mudancas-externas.md) |
