@@ -8,7 +8,7 @@ import { ask } from "@tauri-apps/plugin-dialog";
 import EditorDeConteudo from "../editor/EditorDeConteudo";
 import { GravacaoAutomatica, mudancaExterna } from "../editor/gravacao";
 import type { Listas, Pagina as PaginaT } from "../types";
-import { DaLista, Texto, lerTags, useEdicao } from "./campos";
+import { DaLista, Texto, TipoDaPagina, lerTags, useEdicao } from "./campos";
 
 interface Props {
   raiz: string;
@@ -99,7 +99,7 @@ function ListaDePaginas({
   );
 }
 
-/** Painel de propriedades no topo da página (RF-05). `id` e `tipo` não são editáveis (RN-01, RN-05). */
+/** Painel de propriedades no topo da página (RF-05). `id` não se edita; tarefa isolada pode virar parte (AD-049). */
 function Propriedades({
   raiz,
   pagina,
@@ -139,7 +139,14 @@ function Propriedades({
 
       <dl className="propriedades">
         <dt>Tipo</dt>
-        <dd className="prop-fixa">{TIPOS[pagina.tipo]}</dd>
+        <dd>
+          <TipoDaPagina
+            pagina={pagina}
+            rotulo={TIPOS[pagina.tipo]}
+            className="prop-fixa"
+            onVirarParte={() => edicao.virarParte(pagina)}
+          />
+        </dd>
         {!primaria && (
           <>
             <dt>Projeto</dt>

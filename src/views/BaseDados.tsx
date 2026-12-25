@@ -23,7 +23,7 @@ import {
   type Filtros,
   type Ordem,
 } from "../base/grade";
-import { DaLista, Texto, lerTags, useEdicao } from "./campos";
+import { DaLista, Texto, TipoDaPagina, lerTags, useEdicao } from "./campos";
 
 interface Props {
   raiz: string;
@@ -94,7 +94,7 @@ export default function BaseDados({ raiz, paginas, listas, projeto, onEscolherPr
       <th key={coluna} className={className} aria-sort={ativa ? (ordem!.crescente ? "ascending" : "descending") : "none"}>
         <button type="button" className="base-ordenar" title="Ordenar" onClick={() => alternarOrdem(coluna)}>
           {rotulo}
-          <span className="base-seta">{ativa ? (ordem!.crescente ? "▲" : "▼") : ""}</span>
+          <span className={`base-seta${ativa ? " base-seta-ativa" : ""}`}>{ativa ? (ordem!.crescente ? "▲" : "▼") : "↕"}</span>
         </button>
       </th>
     );
@@ -233,9 +233,14 @@ export default function BaseDados({ raiz, paginas, listas, projeto, onEscolherPr
                     />
                   </div>
                 </td>
-                {/* tipo travado até o M2 (AD-046); id não aparece nem se edita (AD-004) */}
-                <td className="base-col-tipo base-fixa" title="O tipo só poderá mudar no M2">
-                  {TIPOS[p.tipo]}
+                {/* só tarefa isolada muda de tipo, e só para parte (AD-049); id não aparece (AD-004) */}
+                <td className="base-col-tipo">
+                  <TipoDaPagina
+                    pagina={p}
+                    rotulo={TIPOS[p.tipo]}
+                    className="base-fixa"
+                    onVirarParte={() => edicao.virarParte(p)}
+                  />
                 </td>
                 {colunas.map((c) => (
                   <td key={c}>

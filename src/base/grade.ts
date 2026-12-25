@@ -28,6 +28,11 @@ export function linhasDaBase(paginas: Pagina[], primaria: Pagina): Pagina[] {
     );
 }
 
+/** Tarefa isolada (filha direta da primária): a única que pode virar parte por aqui (AD-049, RN-04). */
+export function eTarefaIsolada(p: Pagina): boolean {
+  return p.tipo === "tarefa" && p.pai === p.projeto;
+}
+
 /** Colunas da grade: as escolhidas na criação do projeto (RF-02, AD-043), na ordem do cabeçalho. */
 export function colunasDaBase(primaria: Pagina): Coluna[] {
   const escolhidas = primaria.propriedades ?? COLUNAS_PADRAO;

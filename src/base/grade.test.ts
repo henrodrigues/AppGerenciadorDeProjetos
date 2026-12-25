@@ -1,7 +1,7 @@
 // Testes das regras da grade (base-de-dados CA-01 a CA-03).
 import { describe, expect, test } from "vitest";
 import type { Pagina } from "../types";
-import { buscar, colunasDaBase, corDaEtiqueta, filtrar, linhasDaBase, opcoesDoFiltro, ordenar, projetos } from "./grade";
+import { buscar, colunasDaBase, eTarefaIsolada, corDaEtiqueta, filtrar, linhasDaBase, opcoesDoFiltro, ordenar, projetos } from "./grade";
 import type { Listas } from "../types";
 
 const pg = (id: string, titulo: string, tipo: Pagina["tipo"], pai?: string, extra: Partial<Pagina> = {}): Pagina => ({
@@ -143,4 +143,11 @@ describe("Filtrar, ordenar e buscar", () => {
     buscar(linhas, "x");
     expect(JSON.stringify(linhas)).toBe(copia);
   });
+});
+
+test("marcar-parte-tarefa RN-04: só tarefa isolada pode virar parte", () => {
+  expect(eTarefaIsolada(pg("t", "T", "tarefa", "P"))).toBe(true);
+  expect(eTarefaIsolada(pg("d", "Dentro", "tarefa", "parte1"))).toBe(false);
+  expect(eTarefaIsolada(pg("s", "Sem pai", "tarefa"))).toBe(false);
+  expect(eTarefaIsolada(pg("p", "Parte", "parte", "P"))).toBe(false);
 });

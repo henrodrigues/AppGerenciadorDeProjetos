@@ -1,9 +1,10 @@
 //! Editar uma página pelo painel de propriedades (`editor-de-pagina` RF-05, RF-07).
 //! Gravar muda só a linha da propriedade no cabeçalho; todo o resto do arquivo fica byte a
-//! byte igual (AD-013). Trocar o título renomeia o arquivo (AD-025, AD-033).
+//! byte igual (AD-013). Trocar o título renomeia o arquivo (AD-025, AD-033). Tarefa isolada
+//! vira parte e vai para `partes/` (AD-049).
 
 use crate::criar::{data_valida, nome_valido};
-use crate::workspace::{interpretar_pagina, separar};
+use crate::workspace::{TipoPagina, interpretar_pagina, separar};
 use serde::Deserialize;
 use std::path::{Path, PathBuf};
 
@@ -56,6 +57,57 @@ pub fn renomear_pagina(raiz: &Path, caminho: &str, titulo: &str) -> Result<Strin
     }
     std::fs::rename(&arquivo, &destino).map_err(|e| format!("não foi possível renomear: {e}"))?;
     Ok(format!("{pasta_rel}/{nome}"))
+}
+
+/// Transforma uma tarefa isolada em parte (`marcar-parte-tarefa`, AD-049): grava `tipo: parte`
+/// e move o arquivo de `tarefas/` para `partes/` do mesmo projeto. Devolve o caminho novo.
+/// `id`, ligações, demais propriedades e corpo ficam iguais (RN-02); nada é sobrescrito (RN-03).
+pub fn virar_parte(raiz: &Path, caminho: &str) -> Result<String, String> {
+    let arquivo = arquivo_da_pagina(raiz, caminho)?;
+    let texto = std::fs::read_to_string(&arquivo).map_err(|e| format!("não foi possível ler: {e}"))?;
+    let pagina = interpretar_pagina(caminho, &texto)?;
+    match pagina.tipo {
+        TipoPagina::Tarefa => {}
+        TipoPagina::Parte => return Err("Esta página já é uma parte.".into()),
+        TipoPagina::Primaria => return Err("A página do projeto não pode virar parte.".into()),
+    }
+    // Só tarefa isolada (filha direta da primária); tarefa de parte vira parte terciária (RN-04).
+    let projeto = caminho.split('/').nth(1).ok_or("caminho inválido")?;
+    let primaria = format!("projetos/{projeto}/_projeto.md");
+    let texto_primaria = std::fs::read_to_string(raiz.join(&primaria))
+        .map_err(|_| format!("página do projeto não encontrada: {primaria}"))?;
+    let id_primaria = interpretar_pagina(&primaria, &texto_primaria)?.id;
+    if pagina.pai.as_deref() != Some(id_primaria.as_str()) {
+        return Err("Só tarefas ligadas direto à página do projeto podem virar parte por enquanto.".into());
+    }
+
+    let nome = caminho.rsplit('/').next().ok_or("caminho inválido")?;
+    let destino_rel = format!("projetos/{projeto}/partes/{nome}");
+    let novo = trocar_propriedade(&texto, "tipo", Some("parte")).ok_or("a página não tem cabeçalho")?;
+    interpretar_pagina(&destino_rel, &novo).map_err(|e| format!("a página ficaria inválida: {e}"))?;
+
+    let pasta = raiz.join("projetos").join(projeto).join("partes");
+    std::fs::create_dir_all(&pasta).map_err(|e| format!("não foi possível criar a pasta partes: {e}"))?;
+    let destino = pasta.join(nome);
+    // create_new: se já existe uma parte com esse nome, nada muda (RN-03).
+    let mut f = match std::fs::OpenOptions::new().write(true).create_new(true).open(&destino) {
+        Ok(f) => f,
+        Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {
+            return Err(format!(
+                "Já existe uma parte chamada \"{}\" neste projeto. Renomeie uma das duas antes.",
+                nome.trim_end_matches(".md")
+            ));
+        }
+        Err(e) => return Err(format!("não foi possível criar a parte: {e}")),
+    };
+    use std::io::Write;
+    let gravou = f.write_all(novo.as_bytes()).and_then(|_| f.sync_all());
+    drop(f);
+    if let Err(e) = gravou.and_then(|_| std::fs::remove_file(&arquivo)) {
+        let _ = std::fs::remove_file(&destino); // volta ao estado de antes
+        return Err(format!("não foi possível mover a página: {e}"));
+    }
+    Ok(destino_rel)
 }
 
 /// Conteúdo da página (o que vem depois do cabeçalho), com quebras de linha `\n` e sem BOM,
@@ -327,5 +379,39 @@ mod testes {
         assert!(texto.ends_with("---\r\nTexto novo\r\n"));
         assert_eq!(interpretar_pagina(c, &texto).unwrap().status.as_deref(), Some("A fazer"));
         assert!(fora.is_err());
+    }
+    /// `marcar-parte-tarefa` CA-01, CA-02, CA-04 e CA-05.
+    #[test]
+    fn tarefa_isolada_vira_parte() {
+        let r = workspace("virar-parte");
+        let isolada = "---\r\nid: 01G\r\ntipo: tarefa\r\npai: 01P\r\nprojeto: 01P\r\nstatus: Feito\r\nautor: Ana\r\n---\r\n# Gravar\r\n\r\ntipo: corpo\r\n";
+        let c = "projetos/video/tarefas/Gravar entrevista.md";
+        std::fs::write(r.join(c), isolada).unwrap();
+
+        let novo = virar_parte(&r, c).unwrap();
+        assert_eq!(novo, "projetos/video/partes/Gravar entrevista.md");
+        assert!(!r.join(c).exists());
+        let texto = std::fs::read_to_string(r.join(&novo)).unwrap();
+        // Só a linha do tipo muda: CRLF, `autor` e o corpo continuam iguais (RN-02).
+        assert_eq!(texto, isolada.replace("tipo: tarefa", "tipo: parte"));
+        let p = interpretar_pagina(&novo, &texto).unwrap();
+        assert_eq!((p.id.as_str(), p.tipo, p.pai.as_deref()), ("01G", TipoPagina::Parte, Some("01P")));
+
+        // Parte não volta nem vira parte de novo (RN-01).
+        let de_novo = virar_parte(&r, &novo);
+        // Nome repetido em partes/: nada muda (RN-03).
+        let outra = "projetos/video/tarefas/Montagem.md";
+        std::fs::write(r.join(outra), isolada.replace("01G", "01M")).unwrap();
+        std::fs::write(r.join("projetos/video/partes/Montagem.md"), "---\nid: 01X\ntipo: parte\npai: 01P\nprojeto: 01P\n---\n").unwrap();
+        let repetida = virar_parte(&r, outra);
+        let ficou = std::fs::read_to_string(r.join(outra)).unwrap();
+        // Tarefa sem `pai` na primária (dentro de uma parte, ou sem pai) não vira parte aqui (RN-04).
+        let sem_pai = virar_parte(&r, "projetos/video/tarefas/Revisar roteiro.md");
+        let primaria = virar_parte(&r, "projetos/video/_projeto.md");
+        std::fs::remove_dir_all(&r).unwrap();
+        assert!(de_novo.is_err());
+        assert!(repetida.unwrap_err().contains("Já existe uma parte"));
+        assert_eq!(ficou, isolada.replace("01G", "01M"));
+        assert!(sem_pai.is_err() && primaria.is_err());
     }
 }

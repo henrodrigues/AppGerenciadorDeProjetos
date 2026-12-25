@@ -39,10 +39,10 @@ Transformar tarefas em partes e gerir as tarefas de cada parte num Kanban cujas 
 
 - **Objetivo:** destravar a mudança de tarefa isolada para parte, com o arquivo indo para `partes/`.
 - **Passos:**
-  - [ ] Comando que grava `tipo: parte` e move o arquivo de `tarefas/` para `partes/`, sem sobrescrever (AD-049, RN-03)
-  - [ ] Célula Tipo da grade oferece "virar parte" para tarefas isoladas, com confirmação
-  - [ ] Painel de propriedades oferece a mesma ação; a página aberta acompanha o caminho novo
-  - [ ] Seta ↕ nos cabeçalhos da grade (decisão "Seta de ordenação" da atividade Base de dados)
+  - [x] Comando que grava `tipo: parte` e move o arquivo de `tarefas/` para `partes/`, sem sobrescrever (AD-049, RN-03)
+  - [x] Célula Tipo da grade oferece "virar parte" para tarefas isoladas, com confirmação
+  - [x] Painel de propriedades oferece a mesma ação; a página aberta acompanha o caminho novo
+  - [x] Seta ↕ nos cabeçalhos da grade (decisão "Seta de ordenação" da atividade Base de dados)
   - [ ] Testes e CI verde; conferência no app
 - **Pronto quando:** `marcar-parte-tarefa` CA-01 a CA-06 passam.
 
