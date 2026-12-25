@@ -3,7 +3,7 @@
 ## Contexto
 O conteúdo das páginas é editado em blocos, no estilo do Notion, e salvo em Markdown (`docs/ESPECIFICACAO.md:64`). As propriedades ficam num painel no topo da página (`docs/ROADMAP.md:16`, `src/views/Pagina.tsx:5`). Como o arquivo continua editável fora do app (AD-002), gravar não pode estragar o que outras ferramentas escreveram (AD-013).
 
-Status: planejada.
+Status: em desenvolvimento (atividade "Editor de página", #19).
 
 ## Usuários envolvidos
 Usuário único.

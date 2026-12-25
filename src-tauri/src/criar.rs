@@ -16,18 +16,18 @@ const RESERVADOS: [&str; 22] = [
     "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9",
 ];
 
-/// Regra do nome (AD-033): o nome exato, sem os caracteres proibidos no Windows. Espaços
+/// Regra do nome de pastas e arquivos (AD-033): o nome exato, sem os caracteres proibidos no Windows. Espaços
 /// repetidos viram um só, e o Windows não aceita ponto nem espaço no fim.
 /// Regra isolada aqui de propósito: as decisões podem mudar nos testes (AD-032).
-pub fn nome_de_pasta(nome: &str) -> Result<String, String> {
+pub fn nome_valido(nome: &str) -> Result<String, String> {
     let limpo: String = nome.chars().filter(|c| !PROIBIDOS.contains(c) && !c.is_control()).collect();
     let limpo = limpo.split_whitespace().collect::<Vec<_>>().join(" ");
     let limpo = limpo.trim_end_matches(['.', ' ']).to_string();
     if limpo.is_empty() {
         return Err(if nome.trim().is_empty() {
-            "Dê um nome ao projeto.".to_string()
+            "Dê um nome.".to_string()
         } else {
-            "O nome só tem caracteres que o Windows não aceita em pastas.".to_string()
+            "O nome só tem caracteres que o Windows não aceita em nomes de arquivo.".to_string()
         });
     }
     let base = limpo.split('.').next().unwrap_or("").trim().to_uppercase();
@@ -41,7 +41,7 @@ pub fn nome_de_pasta(nome: &str) -> Result<String, String> {
 /// de hoje (`AAAA-MM-DD`), informada pela interface, que conhece o fuso do usuário.
 /// Se algo falhar no meio, a pasta nova é apagada: ou o projeto nasce inteiro, ou nada muda.
 pub fn criar_projeto(raiz: &Path, nome: &str, propriedades: &[String], criado: &str) -> Result<String, String> {
-    let pasta = nome_de_pasta(nome)?;
+    let pasta = nome_valido(nome)?;
     let projetos = raiz.join("projetos");
     if !projetos.is_dir() {
         return Err("A pasta projetos não existe neste workspace.".into());
@@ -80,7 +80,7 @@ pub fn criar_projeto(raiz: &Path, nome: &str, propriedades: &[String], criado: &
     Ok(format!("projetos/{nome_final}/_projeto.md"))
 }
 
-fn data_valida(data: &str) -> bool {
+pub(crate) fn data_valida(data: &str) -> bool {
     let b = data.as_bytes();
     b.len() == 10
         && b.iter().enumerate().all(|(i, c)| if i == 4 || i == 7 { *c == b'-' } else { c.is_ascii_digit() })
@@ -169,16 +169,16 @@ mod testes {
     /// CA-12 e CA-10: caracteres proibidos saem; nome vazio não cria nada.
     #[test]
     fn regra_do_nome() {
-        assert_eq!(nome_de_pasta("Roteiro: versão 2").unwrap(), "Roteiro versão 2");
-        assert_eq!(nome_de_pasta("  a/b\\c*d?e\"f<g>h|i  ").unwrap(), "abcdefghi");
-        assert_eq!(nome_de_pasta("Fim com ponto...").unwrap(), "Fim com ponto");
-        assert_eq!(nome_de_pasta("Versão 1.2").unwrap(), "Versão 1.2");
-        assert!(nome_de_pasta("").is_err());
-        assert!(nome_de_pasta("   ").is_err());
-        assert!(nome_de_pasta("???").is_err());
-        assert!(nome_de_pasta("con").is_err());
-        assert!(nome_de_pasta("LPT1.txt").is_err());
-        assert_eq!(nome_de_pasta("Console").unwrap(), "Console");
+        assert_eq!(nome_valido("Roteiro: versão 2").unwrap(), "Roteiro versão 2");
+        assert_eq!(nome_valido("  a/b\\c*d?e\"f<g>h|i  ").unwrap(), "abcdefghi");
+        assert_eq!(nome_valido("Fim com ponto...").unwrap(), "Fim com ponto");
+        assert_eq!(nome_valido("Versão 1.2").unwrap(), "Versão 1.2");
+        assert!(nome_valido("").is_err());
+        assert!(nome_valido("   ").is_err());
+        assert!(nome_valido("???").is_err());
+        assert!(nome_valido("con").is_err());
+        assert!(nome_valido("LPT1.txt").is_err());
+        assert_eq!(nome_valido("Console").unwrap(), "Console");
 
         let raiz = workspace_vazio("vazio");
         assert!(criar_projeto(&raiz, "  ", &padrao(), "2026-12-23").is_err());

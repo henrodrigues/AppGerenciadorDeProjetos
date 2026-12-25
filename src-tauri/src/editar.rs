@@ -1,0 +1,263 @@
+//! Editar uma página pelo painel de propriedades (`editor-de-pagina` RF-05, RF-07).
+//! Gravar muda só a linha da propriedade no cabeçalho; todo o resto do arquivo fica byte a
+//! byte igual (AD-013). Trocar o título renomeia o arquivo (AD-025, AD-033).
+
+use crate::criar::{data_valida, nome_valido};
+use crate::workspace::interpretar_pagina;
+use serde::Deserialize;
+use std::path::{Path, PathBuf};
+
+/// Propriedades editáveis no painel. `id` (AD-004), `tipo` (RN-05, M2), `pai`, `projeto` e
+/// `coluna` ficam de fora.
+pub const EDITAVEIS: [&str; 4] = ["status", "prioridade", "prazo", "tags"];
+
+/// Valor vindo da interface: texto (status, prioridade, prazo) ou lista (tags).
+#[derive(Debug, Clone, Deserialize, PartialEq)]
+#[serde(untagged)]
+pub enum Valor {
+    Texto(String),
+    Lista(Vec<String>),
+}
+
+/// Grava uma propriedade da página. Valor vazio (ou `None`) tira a propriedade do cabeçalho.
+pub fn gravar_propriedade(raiz: &Path, caminho: &str, campo: &str, valor: Option<&Valor>) -> Result<(), String> {
+    let arquivo = arquivo_da_pagina(raiz, caminho)?;
+    let linha = valor_em_yaml(campo, valor)?;
+    let texto = std::fs::read_to_string(&arquivo).map_err(|e| format!("não foi possível ler: {e}"))?;
+    let novo = trocar_propriedade(&texto, campo, linha.as_deref()).ok_or("a página não tem cabeçalho")?;
+    // Confere antes de gravar: a página continua válida e com o valor pedido.
+    interpretar_pagina(caminho, &novo).map_err(|e| format!("o valor deixaria a página inválida: {e}"))?;
+    if novo != texto {
+        std::fs::write(&arquivo, novo).map_err(|e| format!("não foi possível gravar: {e}"))?;
+    }
+    Ok(())
+}
+
+/// Renomeia a página para o novo título e devolve o caminho novo, relativo à raiz.
+/// O título da primária é o nome da pasta do projeto; renomear projeto fica fora do M1.
+pub fn renomear_pagina(raiz: &Path, caminho: &str, titulo: &str) -> Result<String, String> {
+    let arquivo = arquivo_da_pagina(raiz, caminho)?;
+    if caminho.ends_with("/_projeto.md") {
+        return Err("O título do projeto é o nome da pasta; renomear projetos ainda não é possível.".into());
+    }
+    let nome = format!("{}.md", nome_valido(titulo)?);
+    if nome.eq_ignore_ascii_case("_projeto.md") {
+        return Err("Esse nome é reservado para a página do projeto.".into());
+    }
+    let (pasta_rel, atual) = caminho.rsplit_once('/').ok_or("caminho inválido")?;
+    if nome == atual {
+        return Ok(caminho.to_string());
+    }
+    let destino = arquivo.with_file_name(&nome);
+    // No Windows, "roteiro.md" e "Roteiro.md" são o mesmo arquivo: só a caixa muda.
+    let mesma_pagina = nome.to_lowercase() == atual.to_lowercase();
+    if destino.exists() && !mesma_pagina {
+        return Err(format!("Já existe uma página chamada \"{}\" nesta pasta.", nome.trim_end_matches(".md")));
+    }
+    std::fs::rename(&arquivo, &destino).map_err(|e| format!("não foi possível renomear: {e}"))?;
+    Ok(format!("{pasta_rel}/{nome}"))
+}
+
+fn arquivo_da_pagina(raiz: &Path, caminho: &str) -> Result<PathBuf, String> {
+    let seguro = caminho.starts_with("projetos/")
+        && caminho.ends_with(".md")
+        && !caminho.split(['/', '\\']).any(|p| p == ".." || p.is_empty());
+    let arquivo = raiz.join(caminho);
+    if !seguro || !arquivo.is_file() {
+        return Err(format!("página não encontrada: {caminho}"));
+    }
+    Ok(arquivo)
+}
+
+/// Valor pronto para o cabeçalho, ou `None` para tirar a propriedade.
+fn valor_em_yaml(campo: &str, valor: Option<&Valor>) -> Result<Option<String>, String> {
+    if !EDITAVEIS.contains(&campo) {
+        return Err(format!("a propriedade `{campo}` não pode ser editada aqui"));
+    }
+    match (campo, valor) {
+        (_, None) => Ok(None),
+        ("tags", Some(Valor::Lista(itens))) => {
+            let itens: Vec<String> =
+                itens.iter().map(|t| uma_linha(t)).filter(|t| !t.is_empty()).map(|t| texto_yaml(&t, true)).collect();
+            Ok((!itens.is_empty()).then(|| format!("[{}]", itens.join(", "))))
+        }
+        ("tags", _) => Err("`tags` precisa ser uma lista".into()),
+        (_, Some(Valor::Texto(t))) => {
+            let t = uma_linha(t);
+            if t.is_empty() {
+                return Ok(None);
+            }
+            if campo == "prazo" && !data_valida(&t) {
+                return Err(format!("prazo inválido: {t} (use AAAA-MM-DD)"));
+            }
+            Ok(Some(texto_yaml(&t, false)))
+        }
+        (_, Some(Valor::Lista(_))) => Err(format!("`{campo}` precisa ser um texto")),
+    }
+}
+
+fn uma_linha(t: &str) -> String {
+    t.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
+/// Texto simples quando o YAML aceita; senão, entre aspas duplas. Dentro de `[...]`, vírgulas
+/// e colchetes também pedem aspas.
+fn texto_yaml(t: &str, em_lista: bool) -> String {
+    let especial = |c: char| matches!(c, ':' | '#' | '"' | '\'' | '\\') || (em_lista && matches!(c, ',' | '[' | ']' | '{' | '}'));
+    let inicio_especial = t.starts_with(|c: char| "-?[]{}!&*|>%@`,".contains(c));
+    let parece_outro_tipo = serde_yaml::from_str::<serde_yaml::Value>(t).map_or(true, |v| !v.is_string());
+    if t.contains(especial) || inicio_especial || parece_outro_tipo {
+        serde_json::to_string(t).expect("texto vira JSON")
+    } else {
+        t.to_string()
+    }
+}
+
+/// Troca, inclui ou tira (`valor = None`) uma propriedade do cabeçalho, mexendo só nas linhas
+/// dela. Linhas de continuação (lista em bloco, por exemplo) saem junto. Sem cabeçalho: `None`.
+pub fn trocar_propriedade(texto: &str, campo: &str, valor: Option<&str>) -> Option<String> {
+    let (bom, resto) = match texto.strip_prefix('\u{feff}') {
+        Some(r) => ("\u{feff}", r),
+        None => ("", texto),
+    };
+    let linhas: Vec<&str> = resto.split_inclusive('\n').collect();
+    if linhas.first()?.trim_end() != "---" {
+        return None;
+    }
+    let fim = 1 + linhas[1..].iter().position(|l| l.trim_end() == "---")?;
+    let nl = if linhas[0].ends_with("\r\n") { "\r\n" } else { "\n" };
+    let nova = valor.map(|v| format!("{campo}: {v}{nl}"));
+
+    let chave = |l: &str| l.split_once(':').map(|(k, _)| k) == Some(campo);
+    let mut saida: Vec<String> = Vec::with_capacity(linhas.len() + 1);
+    let mut i = 0;
+    let mut trocou = false;
+    while i < linhas.len() {
+        let l = linhas[i];
+        if i > 0 && i < fim && !trocou && chave(l) {
+            trocou = true;
+            if let Some(n) = &nova {
+                saida.push(n.clone());
+            }
+            i += 1;
+            while i < fim && (linhas[i].starts_with([' ', '\t']) || linhas[i].starts_with("- ")) {
+                i += 1;
+            }
+            continue;
+        }
+        if i == fim && !trocou {
+            if let Some(n) = &nova {
+                saida.push(n.clone());
+            }
+        }
+        saida.push(l.to_string());
+        i += 1;
+    }
+    Some(format!("{bom}{}", saida.concat()))
+}
+
+#[cfg(test)]
+mod testes {
+    use super::*;
+
+    const PAGINA: &str = "---\nid: 01T\ntipo: tarefa\nprojeto: 01P\nstatus: A fazer # comentário\nautor: Ana\ntags:\n  - roteiro\n  - cliente\n---\n# Corpo\n\nstatus: isto é corpo\n";
+
+    #[test]
+    fn troca_so_a_linha_da_propriedade() {
+        let novo = trocar_propriedade(PAGINA, "status", Some("Feito")).unwrap();
+        assert_eq!(novo, PAGINA.replace("status: A fazer # comentário", "status: Feito"));
+    }
+
+    #[test]
+    fn lista_em_bloco_sai_inteira() {
+        let novo = trocar_propriedade(PAGINA, "tags", Some("[roteiro]")).unwrap();
+        assert_eq!(novo, PAGINA.replace("tags:\n  - roteiro\n  - cliente\n", "tags: [roteiro]\n"));
+        let sem = trocar_propriedade(PAGINA, "tags", None).unwrap();
+        assert_eq!(sem, PAGINA.replace("tags:\n  - roteiro\n  - cliente\n", ""));
+    }
+
+    #[test]
+    fn inclui_no_fim_do_cabecalho_e_preserva_crlf_e_bom() {
+        let crlf = format!("\u{feff}{}", PAGINA.replace('\n', "\r\n"));
+        let novo = trocar_propriedade(&crlf, "prazo", Some("2026-12-31")).unwrap();
+        assert_eq!(novo, crlf.replace("  - cliente\r\n---", "  - cliente\r\nprazo: 2026-12-31\r\n---"));
+        assert!(trocar_propriedade("# sem cabeçalho", "status", Some("x")).is_none());
+        // Tirar o que não existe não muda nada.
+        assert_eq!(trocar_propriedade(PAGINA, "prioridade", None).unwrap(), PAGINA);
+    }
+
+    #[test]
+    fn valores_viram_yaml_seguro() {
+        let t = |s: &str| valor_em_yaml("status", Some(&Valor::Texto(s.into()))).unwrap().unwrap();
+        assert_eq!(t("Em andamento"), "Em andamento");
+        assert_eq!(t("Média"), "Média");
+        assert_eq!(t("Nota: urgente"), "\"Nota: urgente\"");
+        assert_eq!(t("true"), "\"true\"");
+        assert_eq!(t("42"), "\"42\"");
+        assert_eq!(t("- item"), "\"- item\"");
+        assert_eq!(t("  muitos   espaços \n "), "muitos espaços");
+        assert_eq!(valor_em_yaml("status", Some(&Valor::Texto("  ".into()))).unwrap(), None);
+        let tags = Valor::Lista(vec!["roteiro".into(), "a, b".into(), "".into(), "[x]".into()]);
+        assert_eq!(valor_em_yaml("tags", Some(&tags)).unwrap().unwrap(), "[roteiro, \"a, b\", \"[x]\"]");
+        assert_eq!(valor_em_yaml("tags", Some(&Valor::Lista(vec![]))).unwrap(), None);
+        assert!(valor_em_yaml("prazo", Some(&Valor::Texto("31/12/2026".into()))).is_err());
+        assert!(valor_em_yaml("id", Some(&Valor::Texto("X".into()))).is_err());
+        assert!(valor_em_yaml("tipo", Some(&Valor::Texto("parte".into()))).is_err());
+    }
+
+    fn workspace(nome: &str) -> PathBuf {
+        let r = std::env::temp_dir().join(format!("teia-teste-editar-{nome}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&r);
+        std::fs::create_dir_all(r.join("projetos/video/tarefas")).unwrap();
+        std::fs::write(r.join("projetos/video/_projeto.md"), "---\nid: 01P\ntipo: primaria\n---\n").unwrap();
+        std::fs::write(r.join("projetos/video/tarefas/Revisar roteiro.md"), PAGINA).unwrap();
+        r
+    }
+
+    /// CA-05 e CA-10: o valor novo vai para o cabeçalho; `autor`, o comentário de outra linha
+    /// e o corpo continuam iguais.
+    #[test]
+    fn grava_propriedade_no_arquivo() {
+        let r = workspace("gravar");
+        let c = "projetos/video/tarefas/Revisar roteiro.md";
+        gravar_propriedade(&r, c, "prazo", Some(&Valor::Texto("2026-12-31".into()))).unwrap();
+        gravar_propriedade(&r, c, "prioridade", Some(&Valor::Texto("Urgente".into()))).unwrap();
+        gravar_propriedade(&r, c, "status", None).unwrap();
+        let texto = std::fs::read_to_string(r.join(c)).unwrap();
+        let fora = gravar_propriedade(&r, "projetos/../fora.md", "status", None);
+        std::fs::remove_dir_all(&r).unwrap();
+
+        let p = interpretar_pagina(c, &texto).unwrap();
+        assert_eq!(p.prazo.as_deref(), Some("2026-12-31"));
+        assert_eq!(p.prioridade.as_deref(), Some("Urgente"));
+        assert_eq!(p.status, None);
+        assert!(texto.contains("\nautor: Ana\n") && texto.ends_with("---\n# Corpo\n\nstatus: isto é corpo\n"));
+        assert!(fora.is_err());
+    }
+
+    /// CA-08: o arquivo passa a ter o novo título e o `id` continua o mesmo.
+    #[test]
+    fn renomeia_pelo_titulo() {
+        let r = workspace("renomear");
+        let c = "projetos/video/tarefas/Revisar roteiro.md";
+        let novo = renomear_pagina(&r, c, "Revisar roteiro: final").unwrap();
+        assert_eq!(novo, "projetos/video/tarefas/Revisar roteiro final.md");
+        let texto = std::fs::read_to_string(r.join(&novo)).unwrap();
+        assert!(!r.join(c).exists());
+        assert_eq!(interpretar_pagina(&novo, &texto).unwrap().id, "01T");
+
+        // Só a caixa muda: o Windows trata como o mesmo arquivo.
+        let caixa = renomear_pagina(&r, &novo, "revisar roteiro final").unwrap();
+        assert_eq!(caixa, "projetos/video/tarefas/revisar roteiro final.md");
+
+        std::fs::write(r.join("projetos/video/tarefas/Outra.md"), PAGINA.replace("01T", "01O")).unwrap();
+        let repetido = renomear_pagina(&r, &caixa, "Outra");
+        let vazio = renomear_pagina(&r, &caixa, "  ");
+        let reservado = renomear_pagina(&r, &caixa, "_projeto");
+        let primaria = renomear_pagina(&r, "projetos/video/_projeto.md", "Novo nome");
+        let igual = renomear_pagina(&r, &caixa, "revisar roteiro final").unwrap();
+        std::fs::remove_dir_all(&r).unwrap();
+        assert!(repetido.is_err() && vazio.is_err() && reservado.is_err() && primaria.is_err());
+        assert_eq!(igual, caixa);
+    }
+}

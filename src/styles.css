@@ -96,3 +96,44 @@ body { margin: 0; }
 .criar-opcao { display: flex; align-items: center; gap: 6px; cursor: pointer; }
 .criar-erro { margin: 0; }
 .criar-acoes { display: flex; gap: 8px; justify-content: flex-end; }
+
+/* Tela Página: lista provisória e painel de propriedades (editor-de-pagina, fase 1) */
+.conteudo:has(.pagina-tela) { padding: 0; }
+.pagina-tela { display: flex; height: 100%; min-height: 0; }
+.pagina-lista {
+  width: 260px; flex-shrink: 0; overflow: auto; padding: 12px 8px;
+  border-right: 1px solid var(--borda); background: var(--painel); font-size: 13px;
+}
+.pagina-lista ul { list-style: none; margin: 0 0 12px; padding: 0; }
+.pagina-item {
+  width: 100%; text-align: left; padding: 5px 10px 5px 22px; border: 0; border-radius: 6px;
+  background: none; color: #b5b5b5; font: inherit; cursor: pointer;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.pagina-item:hover { background: #2a2a2a; }
+.pagina-item.ativo { background: #2a2a2a; color: #fff; }
+.pagina-projeto { padding-left: 10px; color: var(--texto); font-weight: 600; }
+.pagina-marca { margin-right: 6px; font-size: 10px; color: var(--primaria); }
+.pagina-grupo { padding: 5px 10px; color: var(--texto-suave); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; }
+.pagina-area { flex: 1; min-width: 0; overflow: auto; padding: 32px 40px; }
+.pagina-vazia { color: var(--texto-suave); font-size: 13px; }
+.pagina-doc { max-width: 720px; }
+.pagina-titulo, .pagina-titulo-fixo {
+  width: 100%; margin: 0 0 16px; padding: 2px 0; border: 0; border-bottom: 1px solid transparent;
+  background: none; color: var(--texto); font: inherit; font-size: 30px; font-weight: 700;
+}
+.pagina-titulo:hover, .pagina-titulo:focus { border-bottom-color: var(--borda); outline: none; }
+.propriedades {
+  display: grid; grid-template-columns: 120px 1fr; gap: 6px 12px; align-items: center;
+  margin: 0 0 24px; padding: 12px 0; border-bottom: 1px solid var(--borda); font-size: 13px;
+}
+.propriedades dt { color: var(--texto-suave); }
+.propriedades dd { margin: 0; }
+.prop-campo {
+  width: 100%; max-width: 320px; padding: 4px 8px; border: 1px solid transparent; border-radius: 6px;
+  background: none; color: var(--texto); font: inherit; color-scheme: dark;
+}
+.prop-campo:hover, .prop-campo:focus { border-color: var(--borda); background: var(--fundo); outline: none; }
+select.prop-campo option { background: var(--painel); }
+.prop-fixa { padding: 4px 9px; color: var(--texto-suave); }
+.prop-id { font-family: ui-monospace, Consolas, monospace; font-size: 12px; }

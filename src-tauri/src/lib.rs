@@ -1,4 +1,6 @@
 mod criar;
+mod editar;
+mod listas;
 mod vigia;
 mod workspace;
 
@@ -10,10 +12,41 @@ use tauri::{AppHandle, Emitter, State};
 #[derive(Default)]
 struct VigiaAtual(Mutex<Option<vigia::Vigia>>);
 
-/// Lê as páginas do workspace aberto. Chamado pela interface via `invoke`.
+/// Workspace lido mais as listas de valores (AD-045). Espelha `Workspace` em `src/types.ts`.
+#[derive(serde::Serialize)]
+struct WorkspaceAberto {
+    #[serde(flatten)]
+    ws: workspace::Workspace,
+    listas: listas::Listas,
+}
+
+/// Lê as páginas do workspace aberto e sincroniza as listas de valores (AD-039).
 #[tauri::command]
-fn ler_workspace(raiz: String) -> Result<workspace::Workspace, String> {
-    workspace::ler_workspace(&PathBuf::from(raiz))
+fn ler_workspace(raiz: String) -> Result<WorkspaceAberto, String> {
+    let raiz = PathBuf::from(raiz);
+    let mut ws = workspace::ler_workspace(&raiz)?;
+    let (listas, aviso) = listas::sincronizar(&raiz, &ws.paginas);
+    ws.avisos.extend(aviso);
+    Ok(WorkspaceAberto { ws, listas })
+}
+
+/// Grava uma propriedade da página pelo painel (`editor-de-pagina` RF-05). `valor` nulo ou
+/// vazio tira a propriedade do cabeçalho.
+#[tauri::command]
+fn gravar_propriedade(raiz: String, caminho: String, campo: String, valor: Option<editar::Valor>) -> Result<(), String> {
+    editar::gravar_propriedade(&PathBuf::from(raiz), &caminho, &campo, valor.as_ref())
+}
+
+/// Renomeia a página pelo novo título e devolve o caminho novo (AD-025, AD-033).
+#[tauri::command]
+fn renomear_pagina(raiz: String, caminho: String, titulo: String) -> Result<String, String> {
+    editar::renomear_pagina(&PathBuf::from(raiz), &caminho, &titulo)
+}
+
+/// Inclui um valor novo na lista de `status` ou `prioridade` (AD-010, AD-045).
+#[tauri::command]
+fn incluir_valor(raiz: String, campo: String, valor: String) -> Result<listas::Listas, String> {
+    listas::incluir_valor(&PathBuf::from(raiz), &campo, &valor)
 }
 
 /// Diz se a pasta escolhida já é um workspace ou precisa ser preparada.
@@ -66,6 +99,9 @@ pub fn run() {
             preparar_workspace,
             converter_arquivo,
             criar_projeto,
+            gravar_propriedade,
+            renomear_pagina,
+            incluir_valor,
             vigiar_workspace
         ])
         .run(tauri::generate_context!())
