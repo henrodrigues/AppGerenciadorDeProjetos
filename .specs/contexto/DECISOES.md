@@ -19,7 +19,7 @@ Issue #1 · plano: [planos/completar-a-etapa-1.md](planos/completar-a-etapa-1.md
 - **Escopo e fases:** 4 fases — consolidar a base atual, leitura sem travar, preparar pasta nova, converter arquivos soltos _(13/12/2026 · Planejamento)_
 - **Listas de valores:** ficam fora desta atividade; entram na atividade do editor e da base de dados, junto com a decisão de como guardá-las em `.app/` _(13/12/2026 · Planejamento)_
 - **Próxima atividade:** mudanças externas (vigia de arquivos e desempenho) vem depois desta _(13/12/2026 · Planejamento)_
-- **Commits:** só com pedido explícito do responsável _(13/12/2026 · Fase 1)_
+- **Commits:** a IA faz commit, push e merge sem pedir permissão, em todas as atividades; merge só com CI verde e, quando a fase muda o app, depois do teste manual _(25/12/2026 · decidido na atividade Editor de página)_
 - **Merge:** PRs das fases são mesclados com commit de merge (sem squash), para o gráfico do git mostrar cada branch saindo da `main` e voltando; os PRs #6 a #8, já mesclados em squash, ficam como estão _(19/12/2026 · Fase 4)_
 - **Histórico inicial:** o "first commit" local foi desfeito antes do primeiro push; a `main` começa só com o commit original `8381581` _(13/12/2026 · Fase 1)_
 

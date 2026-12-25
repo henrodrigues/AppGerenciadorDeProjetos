@@ -78,6 +78,16 @@ Se nada mudou, não escreva rodapé.
 
 ---
 
+## Módulo: GitHub
+
+- A IA cria branches, faz commit, push, abre PR e faz merge **sem pedir permissão** (decisão do responsável, 25/12/2026).
+- Merge só com o CI verde, por commit de merge (sem squash), apagando a branch em seguida.
+- Quando a fase muda o que se vê no app, a IA passa os passos do teste manual e espera o relato do usuário antes do merge. É um teste, não um pedido de permissão.
+- Nunca use push forçado, não reescreva o histórico da `main` e não apague branches que a IA não criou.
+- Commits e PRs seguem o padrão de `.specs/FLUXO_DE_TRABALHO.md` (passo 4).
+
+---
+
 ## Módulo: decisões (`DECISOES.md`)
 
 - Uma seção por atividade, com título igual ao nome da atividade.
@@ -114,4 +124,4 @@ Reconheça a intenção, mesmo com outras palavras:
 - Não crie atividades, planos ou issues sem confirmação do usuário.
 - Não use nomes diferentes para a mesma atividade.
 - Não apague linhas do diário.
-- Não crie issues, branches ou commits no GitHub sem pedido explícito.
+- Não faça merge com o CI vermelho nem use push forçado (ver Módulo: GitHub).

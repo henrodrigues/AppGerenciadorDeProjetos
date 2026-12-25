@@ -32,8 +32,8 @@ Abrir qualquer página no app, editar as propriedades e o conteúdo em blocos, c
 | # | Fase | Sub-issue | Branch | Status | Atualizado |
 |---|---|---|---|---|---|
 | 1 | Propriedades | #20 | `feat/20-propriedades-da-pagina` | concluída (PR #23) | 25/12/2026 |
-| 2 | Conteúdo em blocos | #21 | `feat/21-conteudo-em-blocos` | em desenvolvimento | 25/12/2026 |
-| 3 | Imagens | #22 | — | não iniciada | — |
+| 2 | Conteúdo em blocos | #21 | `feat/21-conteudo-em-blocos` | concluída (PR #24) | 25/12/2026 |
+| 3 | Imagens | #22 | `feat/22-imagens` | em desenvolvimento | 25/12/2026 |
 
 ### Fase 1 — Propriedades
 
