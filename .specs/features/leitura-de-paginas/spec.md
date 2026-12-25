@@ -3,7 +3,7 @@
 ## Contexto
 Cada página é um arquivo Markdown com um cabeçalho de propriedades (frontmatter), como no Obsidian (`docs/ESPECIFICACAO.md:44-64`). Base de dados, Kanban e teia são calculados a partir dessas propriedades (`docs/ESPECIFICACAO.md:46`). Ler as páginas corretamente é a base de todas as visualizações.
 
-Status: existente, menos as listas de valores (RN-04, AD-010, AD-039). IDs repetidos, pastas sem permissão e conversão de arquivos entraram nos PRs #7 e #9 (atividade "Completar a Etapa 1").
+Status: existente. As listas de valores (RN-04, AD-010, AD-039) entraram na atividade "Editor de página" (PR #23). IDs repetidos, pastas sem permissão e conversão de arquivos entraram nos PRs #7 e #9 (atividade "Completar a Etapa 1").
 
 ## Usuários envolvidos
 Usuário único. Indiretamente, qualquer ferramenta externa que edite os mesmos arquivos.
