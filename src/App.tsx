@@ -76,6 +76,8 @@ export default function App() {
   const [erro, setErro] = useState<string | null>(null);
   const [verAvisos, setVerAvisos] = useState(false);
   const [criando, setCriando] = useState(false);
+  const [paginaAberta, setPaginaAberta] = useState<string | null>(null);
+  const [projetoDaBase, setProjetoDaBase] = useState<string | null>(null);
   const [ultimo, setUltimo] = useState(() => localStorage.getItem(CHAVE_ULTIMO));
 
   async function carregar(raiz: string) {
@@ -220,13 +222,28 @@ export default function App() {
             </nav>
             <main className="conteudo">
               {visao === "teia" && <Teia />}
-              {visao === "base" && <BaseDados />}
+              {visao === "base" && (
+                <BaseDados
+                  raiz={aberto.raiz}
+                  paginas={aberto.paginas}
+                  listas={aberto.listas}
+                  projeto={projetoDaBase}
+                  onEscolherProjeto={setProjetoDaBase}
+                  onAbrir={(id) => {
+                    setPaginaAberta(id);
+                    setVisao("pagina");
+                  }}
+                  onMudou={() => reler(aberto.raiz).catch((e) => setErro(String(e)))}
+                />
+              )}
               {visao === "kanban" && <Kanban />}
               {visao === "pagina" && (
                 <Pagina
                   raiz={aberto.raiz}
                   paginas={aberto.paginas}
                   listas={aberto.listas}
+                  escolhida={paginaAberta}
+                  onEscolher={setPaginaAberta}
                   onMudou={() => reler(aberto.raiz).catch((e) => setErro(String(e)))}
                 />
               )}

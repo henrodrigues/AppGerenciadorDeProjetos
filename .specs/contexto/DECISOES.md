@@ -23,6 +23,11 @@ Issue #1 · plano: [planos/completar-a-etapa-1.md](planos/completar-a-etapa-1.md
 - **Merge:** PRs das fases são mesclados com commit de merge (sem squash), para o gráfico do git mostrar cada branch saindo da `main` e voltando; os PRs #6 a #8, já mesclados em squash, ficam como estão _(19/12/2026 · Fase 4)_
 - **Histórico inicial:** o "first commit" local foi desfeito antes do primeiro push; a `main` começa só com o commit original `8381581` _(13/12/2026 · Fase 1)_
 
+## Base de dados
+Issue #27 · plano: [planos/base-de-dados.md](planos/base-de-dados.md) · última atualização: 25/12/2026
+
+- **Escopo e fases:** 3 fases — grade e edição nas células, nova linha, filtrar/ordenar/buscar _(25/12/2026 · Planejamento)_
+
 ## Editor de página
 Issue #19 · plano: [planos/editor-de-pagina.md](planos/editor-de-pagina.md) · última atualização: 23/12/2026
 

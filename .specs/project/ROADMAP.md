@@ -27,7 +27,7 @@ Status: `existente` (pronto e commitado), `parcial` (em andamento ou sem commit)
 | [mudancas-externas](../features/mudancas-externas/spec.md) | Refletir mudanças feitas fora do app; abrir rápido | leitura-de-paginas | existente (PRs #14, #15 e #24) |
 | [criar-projeto](../features/criar-projeto/spec.md) | Botão "Criar novo" com painel de perguntas cria projeto e página primária | leitura-de-paginas | existente (PR #18) |
 | [editor-de-pagina](../features/editor-de-pagina/spec.md) | Editar conteúdo em blocos e propriedades | leitura-de-paginas | existente (PRs #23 a #25) |
-| [base-de-dados](../features/base-de-dados/spec.md) | Grade de partes e tarefas isoladas na página primária | criar-projeto, editor-de-pagina | planejada |
+| [base-de-dados](../features/base-de-dados/spec.md) | Grade de partes e tarefas isoladas do projeto, na aba Base de dados (AD-047) | criar-projeto, editor-de-pagina | em desenvolvimento (#27) |
 
 A navegação entre as cinco telas já existe (`src/App.tsx`), a tela Página já abre e edita páginas; Teia, Base de dados, Kanban e Arquivos ainda são textos fixos (`src/views/*.tsx`). Tabela atualizada em 25/12/2026.
 

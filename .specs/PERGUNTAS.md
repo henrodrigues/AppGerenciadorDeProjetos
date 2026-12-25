@@ -5,7 +5,7 @@ Criado em 2026-12-12 pelo spec-writer. Ordenado por prioridade. Quando uma pergu
 | Prioridade | Em aberto | Respondidas |
 |---|---|---|
 | Bloqueante | — | Q-001 a Q-008, Q-030 a Q-034 |
-| Importante | Q-037 | Q-009 a Q-021, Q-035, Q-036, Q-038, Q-039 |
+| Importante | — | Q-009 a Q-021, Q-035 a Q-039 |
 | Pode esperar | Q-023, Q-024, Q-025, Q-026, Q-028, Q-029 | Q-022, Q-027 |
 
 Rodada 2 (2026-12-12): Q-030 a Q-036 surgiram das respostas da rodada 1. As decisões podem mudar durante os testes (AD-032).
@@ -227,6 +227,8 @@ Rodada 2 (2026-12-12): Q-030 a Q-036 surgiram das respostas da rodada 1. As deci
 # Importantes
 
 ## Q-037 — Tipo das linhas criadas na base no M1
+
+**✅ Respondida em 2026-12-25 → AD-046:** A nova linha pergunta o tipo; `tipo` travado até o M2 (recomendação aceita).
 
 - **Prioridade:** importante
 - **Rótulo:** Tipo linha
