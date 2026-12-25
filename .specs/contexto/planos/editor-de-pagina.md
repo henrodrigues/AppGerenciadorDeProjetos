@@ -6,7 +6,7 @@
 | Issue pai | #19 |
 | Status | em desenvolvimento |
 | Criado em | 23/12/2026 |
-| Última atualização | 23/12/2026 |
+| Última atualização | 25/12/2026 |
 | Pesquisa / spec | `.specs/features/editor-de-pagina/spec.md`; `mudancas-externas` RF-03 |
 
 ## Objetivo
@@ -31,7 +31,7 @@ Abrir qualquer página no app, editar as propriedades e o conteúdo em blocos, c
 
 | # | Fase | Sub-issue | Branch | Status | Atualizado |
 |---|---|---|---|---|---|
-| 1 | Propriedades | #20 | `feat/20-propriedades-da-pagina` | em desenvolvimento | 23/12/2026 |
+| 1 | Propriedades | #20 | `feat/20-propriedades-da-pagina` | em desenvolvimento | 25/12/2026 |
 | 2 | Conteúdo em blocos | #21 | — | não iniciada | — |
 | 3 | Imagens | #22 | — | não iniciada | — |
 
@@ -44,7 +44,7 @@ Abrir qualquer página no app, editar as propriedades e o conteúdo em blocos, c
   - [x] Gravar uma propriedade mudando só a linha dela no cabeçalho (AD-013)
   - [x] Trocar o título renomeia o arquivo (AD-025, AD-033); o título da primária é o nome da pasta e fica só leitura no M1
   - [x] Listas de valores em `.app/listas.yaml`, com valores novos incluídos (AD-010, AD-039, AD-045)
-  - [ ] Testes e CI verde; conferência no app
+  - [x] Testes e CI verde; conferência no app (25/12/2026: status, valor novo na lista, prazo, tags, renomear e arquivo conferido)
 - **Pronto quando:** `editor-de-pagina` CA-05, CA-06, CA-08, CA-09, CA-12 e `leitura-de-paginas` CA-12 passam.
 
 ### Fase 2 — Conteúdo em blocos
