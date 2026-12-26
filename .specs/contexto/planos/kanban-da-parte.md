@@ -33,7 +33,7 @@ Transformar tarefas em partes e gerir as tarefas de cada parte num Kanban cujas 
 | 1 | Tarefa vira parte | #36 | `feat/36-tarefa-vira-parte` | concluída (PR #40) | 25/12/2026 |
 | 2 | Kanban da parte | #37 | `feat/37-kanban-da-parte` | concluída (PR #41) | 25/12/2026 |
 | 3 | Nova tarefa e arrastar cartões | #38 | `feat/38-arrastar-e-nova-tarefa` | concluída (PR #42) | 25/12/2026 |
-| 4 | Colunas personalizadas | #39 | `feat/39-colunas-personalizadas` | em desenvolvimento | 26/12/2026 |
+| 4 | Colunas personalizadas | #39 | `feat/39-colunas-personalizadas` | concluída (PR #43) | 26/12/2026 |
 
 ### Fase 1 — Tarefa vira parte
 
@@ -75,9 +75,10 @@ Transformar tarefas em partes e gerir as tarefas de cada parte num Kanban cujas 
   - [x] `colunas` gravável no arquivo da parte (só em partes)
   - [x] Quadro usa as colunas da parte; status fora delas ganha coluna no fim
   - [x] Painel "Colunas": incluir, tirar (só vazias), mudar a ordem, criar valor novo, voltar ao padrão
-  - [ ] Testes e CI verde; conferência no app
+  - [x] Testes e CI verde; conferência no app (26/12/2026: colunas da parte e extras no fim, voltar ao padrão, tirar só vazia, reordenar gravado no arquivo, coluna nova Revisão na lista, outra parte com o padrão)
 - **Pronto quando:** `kanban-da-parte` CA-09, CA-11 e CA-12 passam.
 
 ## Propostas em aberto
 
-Nenhuma.
+- O app só relê `.app/listas.yaml` quando alguma página muda: editar a lista fora do app não aparece na hora (visto no teste da fase 4, 26/12/2026). Proposta: a vigia também observar `.app/listas.yaml`.
+- Impedir um valor de status chamado "Sem status", que se confunde com a coluna dos cartões sem status (visto no teste da fase 4).

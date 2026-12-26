@@ -4,7 +4,7 @@
 
 | Atividade | Fase atual | Status | Última atualização | Próximo passo | Issue | Plano |
 |---|---|---|---|---|---|---|
-| Kanban da parte | Fase 4 — Colunas personalizadas | em desenvolvimento | 26/12/2026 | Painel Colunas por parte (AD-051); teste manual do PR | #35 (fase: #39) | [plano](planos/kanban-da-parte.md) |
+| Kanban da parte | Fase 4 — Colunas personalizadas | em desenvolvimento | 26/12/2026 | Quatro fases concluídas (PR #43); validação da atividade pelo usuário | #35 (fase: #39) | [plano](planos/kanban-da-parte.md) |
 | Base de dados | Fase 3 — Filtrar, ordenar e buscar | resolvida | 25/12/2026 | Concluída e validada pelo usuário; M1 completo | #27 (fase: #30) | [plano](planos/base-de-dados.md) |
 | Editor de página | Fase 3 — Imagens | resolvida | 25/12/2026 | Concluída e validada pelo usuário; próxima atividade: Base de dados | #19 | [plano](planos/editor-de-pagina.md) |
 | Criar projeto | Fase 1 — Painel "Criar novo" | resolvida | 23/12/2026 | Concluída; próxima atividade: Editor de página | #17 | [plano](planos/criar-projeto.md) |
