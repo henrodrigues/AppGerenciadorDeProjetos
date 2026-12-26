@@ -29,14 +29,14 @@ Status: `existente` (pronto e commitado), `parcial` (em andamento ou sem commit)
 | [editor-de-pagina](../features/editor-de-pagina/spec.md) | Editar conteúdo em blocos e propriedades | leitura-de-paginas | existente (PRs #23 a #25) |
 | [base-de-dados](../features/base-de-dados/spec.md) | Grade de partes e tarefas isoladas do projeto, na aba Base de dados (AD-047) | criar-projeto, editor-de-pagina | existente (PRs #31 a #33) |
 
-O M1 está completo: as telas Página e Base de dados funcionam; Teia, Kanban e Arquivos ainda são textos fixos (`src/views/*.tsx`). Tabela atualizada em 25/12/2026.
+O M1 está completo e o Kanban da parte (M2) funciona; Teia e Arquivos ainda são textos fixos (`src/views/*.tsx`). Tabela atualizada em 25/12/2026.
 
 ### M2 — Partes e Kanban
 
 | Slug | Descrição | Depende de | Status |
 |---|---|---|---|
-| [marcar-parte-tarefa](../features/marcar-parte-tarefa/spec.md) | Tarefa isolada vira parte; o arquivo vai para `partes/` (AD-049) | base-de-dados | em desenvolvimento (#35) |
-| [kanban-da-parte](../features/kanban-da-parte/spec.md) | Kanban por parte; colunas = valores de status (AD-048), escolhidos e ordenados por parte (AD-051); botão de nova tarefa (AD-029) | marcar-parte-tarefa | em desenvolvimento (#35) |
+| [marcar-parte-tarefa](../features/marcar-parte-tarefa/spec.md) | Tarefa isolada vira parte; o arquivo vai para `partes/` (AD-049) | base-de-dados | existente (PR #40) |
+| [kanban-da-parte](../features/kanban-da-parte/spec.md) | Kanban por parte; colunas = valores de status (AD-048), escolhidos e ordenados por parte (AD-051); botão de nova tarefa (AD-029) | marcar-parte-tarefa | existente (PRs #41 a #43) |
 | parte-aninhada | Criar parte terciária (e seguintes) a partir de um cartão (`docs/ESPECIFICACAO.md:28`) | kanban-da-parte | planejada |
 | excluir-parte | Excluir parte e decidir o destino do que está dentro (`docs/ESPECIFICACAO.md:30`) [PENDENTE: Q-024] | kanban-da-parte | planejada |
 

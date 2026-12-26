@@ -3,7 +3,7 @@
 ## Contexto
 Toda parte tem seu Kanban (`docs/ESPECIFICACAO.md:29`), no estilo da visualização "Por status" do Notion (`docs/ESPECIFICACAO.md:39`). Base de dados e Kanban leem as mesmas páginas (`docs/ESPECIFICACAO.md:42`). As colunas começam com os valores da lista de status, e a coluna de um cartão é o próprio `status` da tarefa (AD-048), no lugar da propriedade `coluna` prevista em `docs/ESPECIFICACAO.md:55`. Nova tarefa de uma parte nasce de um botão no Kanban (AD-029).
 
-Status: em desenvolvimento (atividade "Kanban da parte", #35).
+Status: existente (atividade "Kanban da parte", #35, PRs #41 a #43).
 
 ## Usuários envolvidos
 Usuário único.

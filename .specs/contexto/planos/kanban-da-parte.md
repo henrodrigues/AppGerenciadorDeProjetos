@@ -4,7 +4,7 @@
 |---|---|
 | Slug | `kanban-da-parte` |
 | Issue pai | #35 |
-| Status | em desenvolvimento |
+| Status | resolvida |
 | Criado em | 25/12/2026 |
 | Última atualização | 26/12/2026 |
 | Pesquisa / spec | `.specs/features/marcar-parte-tarefa/spec.md` e `.specs/features/kanban-da-parte/spec.md` |
