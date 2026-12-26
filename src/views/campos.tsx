@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import type { Listas, Pagina } from "../types";
-import { eTarefaIsolada } from "../base/grade";
 
 /** Ações de edição de uma página, com a mensagem do último erro. */
 export function useEdicao(raiz: string, listas: Listas, onMudou: () => Promise<void>) {
@@ -139,22 +138,26 @@ export function DaLista({
 }
 
 /**
- * Tipo da página. Numa tarefa isolada, vira um botão que oferece "virar parte", com confirmação,
- * porque parte não volta a ser tarefa (`marcar-parte-tarefa` RF-01 a RF-03, RN-01).
+ * Tipo da página. Numa tarefa que pode virar parte (`podeVirarParte`), vira um botão que oferece
+ * "virar parte", com confirmação, porque parte não volta a ser tarefa (`marcar-parte-tarefa`
+ * RF-01 a RF-03, RN-01; `parte-aninhada` RF-01, RF-02).
  */
 export function TipoDaPagina({
   pagina,
   rotulo,
   className,
+  podeMudar,
   onVirarParte,
 }: {
   pagina: Pagina;
   rotulo: string;
   className: string;
+  /** A tarefa pode virar parte (ver `podeVirarParte`). */
+  podeMudar: boolean;
   onVirarParte: () => Promise<void>;
 }) {
   const [confirmando, setConfirmando] = useState(false);
-  if (!eTarefaIsolada(pagina)) {
+  if (!podeMudar) {
     const dica = pagina.tipo === "parte" ? "Parte não volta a ser tarefa" : undefined;
     return (
       <span className={className} title={dica}>

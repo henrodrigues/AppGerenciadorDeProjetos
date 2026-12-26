@@ -62,8 +62,10 @@ pub fn renomear_pagina(raiz: &Path, caminho: &str, titulo: &str) -> Result<Strin
     Ok(format!("{pasta_rel}/{nome}"))
 }
 
-/// Transforma uma tarefa isolada em parte (`marcar-parte-tarefa`, AD-049): grava `tipo: parte`
-/// e move o arquivo de `tarefas/` para `partes/` do mesmo projeto. Devolve o caminho novo.
+/// Transforma uma tarefa em parte (`marcar-parte-tarefa`, AD-049; `parte-aninhada`, AD-054):
+/// grava `tipo: parte` e move o arquivo de `tarefas/` para `partes/` do mesmo projeto. A tarefa
+/// precisa estar ligada à primária (vira secundária) ou a uma parte (vira subparte). Devolve o
+/// caminho novo.
 /// `id`, ligações, demais propriedades e corpo ficam iguais (RN-02); nada é sobrescrito (RN-03).
 pub fn virar_parte(raiz: &Path, caminho: &str) -> Result<String, String> {
     let arquivo = arquivo_da_pagina(raiz, caminho)?;
@@ -74,14 +76,15 @@ pub fn virar_parte(raiz: &Path, caminho: &str) -> Result<String, String> {
         TipoPagina::Parte => return Err("Esta página já é uma parte.".into()),
         TipoPagina::Primaria => return Err("A página do projeto não pode virar parte.".into()),
     }
-    // Só tarefa isolada (filha direta da primária); tarefa de parte vira parte terciária (RN-04).
+    // O pai precisa ser a primária ou uma parte do mesmo projeto (RN-04, AD-054).
     let projeto = caminho.split('/').nth(1).ok_or("caminho inválido")?;
     let primaria = format!("projetos/{projeto}/_projeto.md");
     let texto_primaria = std::fs::read_to_string(raiz.join(&primaria))
         .map_err(|_| format!("página do projeto não encontrada: {primaria}"))?;
     let id_primaria = interpretar_pagina(&primaria, &texto_primaria)?.id;
-    if pagina.pai.as_deref() != Some(id_primaria.as_str()) {
-        return Err("Só tarefas ligadas direto à página do projeto podem virar parte por enquanto.".into());
+    let pai = pagina.pai.as_deref().ok_or("A tarefa não está ligada a nada (falta o campo `pai`).")?;
+    if pai != id_primaria && !e_parte_do_projeto(raiz, projeto, pai) {
+        return Err("Só tarefas ligadas à página do projeto ou a uma parte podem virar parte.".into());
     }
 
     let nome = caminho.rsplit('/').next().ok_or("caminho inválido")?;
@@ -111,6 +114,22 @@ pub fn virar_parte(raiz: &Path, caminho: &str) -> Result<String, String> {
         return Err(format!("não foi possível mover a página: {e}"));
     }
     Ok(destino_rel)
+}
+
+/// Diz se `id` é uma parte em `projetos/<projeto>/partes/`.
+fn e_parte_do_projeto(raiz: &Path, projeto: &str, id: &str) -> bool {
+    let Ok(itens) = std::fs::read_dir(raiz.join("projetos").join(projeto).join("partes")) else {
+        return false;
+    };
+    itens.flatten().any(|item| {
+        let nome = item.file_name().to_string_lossy().into_owned();
+        let rel = format!("projetos/{projeto}/partes/{nome}");
+        nome.ends_with(".md")
+            && std::fs::read_to_string(item.path())
+                .ok()
+                .and_then(|t| interpretar_pagina(&rel, &t).ok())
+                .is_some_and(|p| p.id == id && p.tipo == TipoPagina::Parte)
+    })
 }
 
 /// Conteúdo da página (o que vem depois do cabeçalho), com quebras de linha `\n` e sem BOM,
@@ -408,7 +427,16 @@ mod testes {
         std::fs::write(r.join("projetos/video/partes/Montagem.md"), "---\nid: 01X\ntipo: parte\npai: 01P\nprojeto: 01P\n---\n").unwrap();
         let repetida = virar_parte(&r, outra);
         let ficou = std::fs::read_to_string(r.join(outra)).unwrap();
-        // Tarefa sem `pai` na primária (dentro de uma parte, ou sem pai) não vira parte aqui (RN-04).
+        // Tarefa de uma parte vira subparte, com o mesmo pai (AD-054).
+        let de_parte = "projetos/video/tarefas/Cortar cenas.md";
+        std::fs::write(r.join(de_parte), isolada.replace("01G", "01C").replace("pai: 01P", "pai: 01G")).unwrap();
+        let sub = virar_parte(&r, de_parte).unwrap();
+        let texto_sub = std::fs::read_to_string(r.join(&sub)).unwrap();
+        // Pai que não é parte nem primária (outra tarefa): recusa.
+        let de_tarefa = "projetos/video/tarefas/Detalhe.md";
+        std::fs::write(r.join(de_tarefa), isolada.replace("01G", "01D").replace("pai: 01P", "pai: 01M")).unwrap();
+        let pai_tarefa = virar_parte(&r, de_tarefa);
+        // Tarefa sem `pai` não vira parte.
         let sem_pai = virar_parte(&r, "projetos/video/tarefas/Revisar roteiro.md");
         let primaria = virar_parte(&r, "projetos/video/_projeto.md");
         std::fs::remove_dir_all(&r).unwrap();
@@ -416,7 +444,12 @@ mod testes {
         assert!(repetida.unwrap_err().contains("Já existe uma parte"));
         assert_eq!(ficou, isolada.replace("01G", "01M"));
         assert!(sem_pai.is_err() && primaria.is_err());
+        assert_eq!(sub, "projetos/video/partes/Cortar cenas.md");
+        let p_sub = interpretar_pagina(&sub, &texto_sub).unwrap();
+        assert_eq!((p_sub.tipo, p_sub.pai.as_deref()), (TipoPagina::Parte, Some("01G")));
+        assert!(pai_tarefa.is_err());
     }
+
     /// `kanban-da-parte` CA-09 (AD-051): `colunas` grava como lista, só em partes; lista vazia volta ao padrão.
     #[test]
     fn colunas_da_parte_gravam_como_lista() {
