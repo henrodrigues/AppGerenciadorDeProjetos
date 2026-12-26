@@ -58,6 +58,9 @@ AD-001 a AD-008 vêm dos documentos do autor original e do código. A partir de 
 | AD-049 | 2026-12-25 | No M2, tarefa isolada vira parte pela célula Tipo ou pelo painel da página, com confirmação; o arquivo sai de `tarefas/` e vai para `partes/`, com o mesmo `id`. Parte não volta a ser tarefa | A pasta continua indicando o tipo (AD-038); destrava o que AD-046 travou no M1 | Q-040 |
 | AD-050 | 2026-12-25 | A aba Kanban tem um seletor de projeto (o mesmo da Base de dados) e um seletor de parte; linhas de parte na grade e o painel da página de uma parte têm o atalho "Abrir Kanban" | Mesmo padrão da base (AD-047), com caminho direto de onde a parte aparece | Escolha do responsável |
 | AD-051 | 2026-12-26 | Cada parte escolhe e ordena os valores de status que viram colunas do seu Kanban, no campo `colunas: [...]` do próprio arquivo; sem o campo, valem todos os valores da lista. Coluna nova inclui o valor na lista de status. Cartão com status fora das colunas da parte continua aparecendo, numa coluna no fim | Personaliza por parte sem separar Kanban e status (AD-048); usa o campo previsto em `docs/ESPECIFICACAO.md:63` | Q-041 |
+| AD-052 | 2026-12-26 | Excluir uma parte sobe o que está dentro um nível: as filhas diretas passam a ter como `pai` o `pai` da parte excluída (tarefas de uma secundária viram tarefas isoladas) | Nada se perde ao excluir | Q-024 |
+| AD-053 | 2026-12-26 | Excluir uma página manda o arquivo para a Lixeira do sistema, de onde pode ser restaurado | Exclusão reversível pelo próprio Windows | Q-042 |
+| AD-054 | 2026-12-26 | Tarefa de uma parte vira parte terciária pelo cartão do Kanban ou pelo painel da página, pelas regras de AD-049: o arquivo vai para `partes/` e o `pai` continua sendo a parte de cima | Mesma ação de AD-049 em qualquer nível (`docs/ESPECIFICACAO.md:28`) | Escolha do responsável (atividade "Partes aninhadas") |
 
 ## Bloqueios
 

@@ -19,7 +19,7 @@ Usuário único.
 - RN-01 — Parte não volta a ser tarefa (`docs/ESPECIFICACAO.md:30`); a célula Tipo de uma parte continua travada.
 - RN-02 — O `id`, o `pai`, o `projeto`, as demais propriedades e o corpo não mudam; só `tipo` e a pasta.
 - RN-03 — Se já existir uma parte com o mesmo nome em `partes/`, nada muda e o app explica o motivo (nenhum arquivo é sobrescrito).
-- RN-04 — Só tarefas isoladas (filhas diretas da primária) viram parte nesta funcionalidade. Tarefa dentro de uma parte vira parte terciária, assunto de `parte-aninhada`.
+- RN-04 — Só tarefas isoladas (filhas diretas da primária) viram parte nesta funcionalidade. Tarefa dentro de uma parte vira parte terciária, assunto de `parte-aninhada` (AD-054).
 - RN-05 — A pasta de mídia da parte (`arquivos/<projeto>/<parte>/`) não é criada aqui; é de `pasta-da-parte` (M4).
 
 ## Critérios de aceite

@@ -37,8 +37,8 @@ O M1 está completo e o Kanban da parte (M2) funciona; Teia e Arquivos ainda sã
 |---|---|---|---|
 | [marcar-parte-tarefa](../features/marcar-parte-tarefa/spec.md) | Tarefa isolada vira parte; o arquivo vai para `partes/` (AD-049) | base-de-dados | existente (PR #40) |
 | [kanban-da-parte](../features/kanban-da-parte/spec.md) | Kanban por parte; colunas = valores de status (AD-048), escolhidos e ordenados por parte (AD-051); botão de nova tarefa (AD-029) | marcar-parte-tarefa | existente (PRs #41 a #43) |
-| parte-aninhada | Criar parte terciária (e seguintes) a partir de um cartão (`docs/ESPECIFICACAO.md:28`) | kanban-da-parte | planejada |
-| excluir-parte | Excluir parte e decidir o destino do que está dentro (`docs/ESPECIFICACAO.md:30`) [PENDENTE: Q-024] | kanban-da-parte | planejada |
+| [parte-aninhada](../features/parte-aninhada/spec.md) | Criar parte terciária (e seguintes) a partir de um cartão (`docs/ESPECIFICACAO.md:28`, AD-054) e navegar entre os níveis | kanban-da-parte | em desenvolvimento (#45) |
+| [excluir-parte](../features/excluir-parte/spec.md) | Excluir parte; o que está dentro sobe um nível (AD-052) e o arquivo vai para a Lixeira (AD-053) | kanban-da-parte | em desenvolvimento (#45) |
 
 ### M3 — Teia
 

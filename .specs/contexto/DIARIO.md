@@ -1,9 +1,10 @@
 # Diário de atividades
 
-**Em foco agora:** nenhuma atividade (próxima: proposta para o M2, aguardando confirmação)
+**Em foco agora:** Partes aninhadas · Fase 1 — Parte terciária
 
 | Atividade | Fase atual | Status | Última atualização | Próximo passo | Issue | Plano |
 |---|---|---|---|---|---|---|
+| Partes aninhadas | Fase 1 — Parte terciária | em desenvolvimento | 26/12/2026 | Cartão de tarefa vira parte no Kanban (AD-054) | #45 (fase: #46) | [plano](planos/partes-aninhadas.md) |
 | Kanban da parte | Fase 4 — Colunas personalizadas | resolvida | 26/12/2026 | Concluída e validada pelo usuário | #35 (fase: #39) | [plano](planos/kanban-da-parte.md) |
 | Base de dados | Fase 3 — Filtrar, ordenar e buscar | resolvida | 25/12/2026 | Concluída e validada pelo usuário; M1 completo | #27 (fase: #30) | [plano](planos/base-de-dados.md) |
 | Editor de página | Fase 3 — Imagens | resolvida | 25/12/2026 | Concluída e validada pelo usuário; próxima atividade: Base de dados | #19 | [plano](planos/editor-de-pagina.md) |
