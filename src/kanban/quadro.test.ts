@@ -1,7 +1,15 @@
 // Testes das regras do Kanban da parte (kanban-da-parte CA-01, CA-02, CA-08, CA-09, CA-11).
 import { describe, expect, test } from "vitest";
 import type { Listas, Pagina } from "../types";
-import { cartoesDaParte, colunasDaParte, colunasDoQuadro, moverColuna, partesDoProjeto } from "./quadro";
+import {
+  cartoesDaParte,
+  colunasDaParte,
+  colunasDoQuadro,
+  moverColuna,
+  nomeComCaminho,
+  partesDoProjeto,
+  partesEmArvore,
+} from "./quadro";
 
 const pg = (id: string, titulo: string, tipo: Pagina["tipo"], pai?: string, extra: Partial<Pagina> = {}): Pagina => ({
   id,
@@ -73,5 +81,36 @@ describe("Kanban da parte", () => {
 
   test("partes do projeto, em ordem de título", () => {
     expect(titulos(partesDoProjeto(paginas, "P"))).toEqual(["Montagem", "Trilha"]);
+  });
+});
+
+describe("partes aninhadas (parte-aninhada CA-05, CA-06)", () => {
+  const aninhadas = [
+    ...paginas,
+    pg("cc", "Cortar cenas", "parte", "M"),
+    pg("c1", "Corte 1", "parte", "cc"),
+    pg("aj", "Ajustar cor", "parte", "M"),
+  ];
+
+  test("CA-05: seletor em ordem de árvore, com o caminho no nome", () => {
+    const nomes = partesEmArvore(aninhadas, "P").map((n) => nomeComCaminho(n.caminho));
+    expect(nomes).toEqual([
+      "Montagem",
+      "Montagem › Ajustar cor",
+      "Montagem › Cortar cenas",
+      "Montagem › Cortar cenas › Corte 1",
+      "Trilha",
+    ]);
+  });
+
+  test("CA-06: o caminho de uma subparte leva às partes de cima", () => {
+    const corte = partesEmArvore(aninhadas, "P").find((n) => n.parte.id === "c1")!;
+    expect(corte.caminho.map((p) => p.id)).toEqual(["M", "cc", "c1"]);
+  });
+
+  test("ciclo ou pai inexistente não somem nem travam a lista", () => {
+    const estranhas = [pg("x", "X", "parte", "y"), pg("y", "Y", "parte", "x"), pg("z", "Z", "parte", "sumiu")];
+    const ids = partesEmArvore(estranhas, "P").map((n) => n.parte.id);
+    expect([...ids].sort()).toEqual(["x", "y", "z"]);
   });
 });

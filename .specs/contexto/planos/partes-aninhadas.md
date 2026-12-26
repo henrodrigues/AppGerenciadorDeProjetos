@@ -30,7 +30,7 @@ Criar partes dentro de partes, sem limite de profundidade, navegar entre os nív
 | # | Fase | Sub-issue | Branch | Status | Atualizado |
 |---|---|---|---|---|---|
 | 1 | Parte terciária | #46 | `feat/46-parte-terciaria` | concluída (PR #49) | 26/12/2026 |
-| 2 | Navegar entre níveis | #47 | — | não iniciada | — |
+| 2 | Navegar entre níveis | #47 | `feat/47-navegar-niveis` | em desenvolvimento | 26/12/2026 |
 | 3 | Excluir parte | #48 | — | não iniciada | — |
 
 ### Fase 1 — Parte terciária
@@ -47,8 +47,8 @@ Criar partes dentro de partes, sem limite de profundidade, navegar entre os nív
 
 - **Objetivo:** ver e percorrer a hierarquia de partes no Kanban.
 - **Passos:**
-  - [ ] Seletor de parte em ordem de árvore, com o caminho no nome
-  - [ ] Caminho clicável no topo do Kanban
+  - [x] Seletor de parte em ordem de árvore, com o caminho no nome
+  - [x] Caminho clicável no topo do Kanban
   - [ ] Testes e CI verde; conferência no app
 - **Pronto quando:** `parte-aninhada` CA-05 e CA-06 passam.
 
