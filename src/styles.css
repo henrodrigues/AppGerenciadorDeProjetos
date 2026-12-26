@@ -293,3 +293,30 @@ select.etiqueta { padding: 2px 6px; }
 }
 .base-kanban:hover { color: var(--texto); border-color: #3a3a3a; }
 .prop-kanban { margin-left: 8px; padding: 3px 10px; font-size: 12px; }
+
+/* Painel Colunas do Kanban (AD-051) */
+.kanban-colunas { position: relative; }
+.kanban-painel {
+  position: absolute; top: calc(100% + 6px); left: 0; z-index: 7; width: 320px; padding: 12px;
+  display: flex; flex-direction: column; gap: 10px; background: var(--painel); border: 1px solid var(--borda);
+  border-radius: 8px; box-shadow: 0 8px 24px rgb(0 0 0 / 45%); font-size: 13px;
+}
+.kanban-painel-topo { display: flex; justify-content: space-between; align-items: center; }
+.kanban-painel-fechar { border: 0; background: none; color: var(--texto-suave); cursor: pointer; font: inherit; }
+.kanban-painel-dica { margin: 0; color: var(--texto-suave); font-size: 12px; }
+.kanban-painel-lista { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
+.kanban-painel-lista li {
+  display: flex; justify-content: space-between; align-items: center; padding: 4px 6px; border-radius: 6px;
+}
+.kanban-painel-lista li:hover { background: #262626; }
+.kanban-painel-acoes { display: flex; gap: 2px; }
+.kanban-painel-acoes button {
+  width: 26px; height: 24px; border: 1px solid transparent; border-radius: 5px; background: none;
+  color: var(--texto-suave); cursor: pointer; font: inherit;
+}
+.kanban-painel-acoes button:hover:not(:disabled) { border-color: var(--borda); color: var(--texto); }
+.kanban-painel-acoes button:disabled { opacity: 0.3; cursor: default; }
+.kanban-painel-incluir { display: flex; flex-direction: column; gap: 6px; }
+.kanban-painel-novo { display: flex; gap: 6px; }
+.kanban-painel-novo .base-busca { flex: 1; width: auto; }
+.kanban-painel-padrao { align-self: flex-start; font-size: 12px; }

@@ -12,18 +12,20 @@ Usuário único.
 - RF-01 — A aba Kanban deve mostrar o Kanban de uma parte, escolhida por um seletor de projeto (o mesmo da Base de dados) e um seletor de parte (AD-050).
 - RF-09 — Linhas de parte na grade e o painel da página de uma parte devem ter o atalho "Abrir Kanban" (AD-050).
 - RF-02 — Os cartões são as páginas cujo `pai` é a parte.
-- RF-03 — As colunas são os valores da lista de status, na ordem de `.app/listas.yaml` (AD-045, AD-048), mais uma coluna "Sem status" para cartões sem valor.
+- RF-03 — As colunas são "Sem status" e depois as colunas da parte (`colunas: [...]`, AD-051) ou, se a parte não tiver o campo, os valores da lista de status na ordem de `.app/listas.yaml` (AD-045, AD-048).
 - RF-04 — O cartão mostra o título e, como etiquetas, prioridade, prazo e tags.
 - RF-05 — Clicar no cartão abre a página no editor.
 - RF-06 — Arrastar um cartão para outra coluna grava o novo `status` no arquivo da página.
 - RF-07 — Um botão de nova tarefa cria uma página em `tarefas/` com `tipo: tarefa`, `pai` = a parte, `projeto` = o projeto da parte e o `status` da coluna (AD-029).
-- RF-08 — As colunas de cada parte podem ser personalizadas. [PENDENTE: Q-041]
+- RF-08 — Um painel "Colunas" no Kanban permite escolher quais valores de status viram colunas da parte, mudar a ordem, criar uma coluna com um valor novo e voltar ao padrão; tudo gravado em `colunas: [...]` no arquivo da parte (AD-051).
 
 ## Regras de negócio
 - RN-01 — Kanban e base de dados mostram os mesmos dados: mudar o status num lugar muda no outro (`docs/ESPECIFICACAO.md:42`).
 - RN-02 — Toda mudança feita pelo Kanban é gravada no arquivo da página (AD-002).
 - RN-03 — Valor de status fora da lista, vindo de fora do app, entra na lista (AD-039) e ganha coluna.
 - RN-04 — A página primária não tem Kanban (`docs/ESPECIFICACAO.md:26`).
+- RN-05 — Nenhum cartão some: status fora das colunas da parte ganha uma coluna no fim. Por isso, coluna com cartões não pode ser tirada (AD-051).
+- RN-06 — Coluna criada com valor novo inclui o valor na lista de status (AD-010, AD-051).
 
 ## Critérios de aceite
 - CA-01 (RF-01, RF-02) — Dada a parte "Montagem" com 3 tarefas e uma tarefa isolada no mesmo projeto, quando o Kanban de "Montagem" é aberto, então mostra 3 cartões.
@@ -35,4 +37,6 @@ Usuário único.
 - CA-06 (RN-01) — Depois do CA-05, quando a base de dados é aberta, então a linha mostra o status "Em andamento" (se a tarefa for isolada) ou o painel da página mostra o novo status.
 - CA-07 (RF-07) — Dado o Kanban de "Montagem", quando o usuário cria uma tarefa na coluna "A fazer", então surge um arquivo em `tarefas/` com `pai` = id de "Montagem" e `status: A fazer`, e o cartão aparece nessa coluna.
 - CA-08 (RN-03) — Dada uma tarefa da parte com `status: Pausado` gravado fora do app, quando o Kanban é aberto, então existe uma coluna "Pausado" com esse cartão.
-- CA-09 (RF-08) — [PENDENTE: Q-041]
+- CA-09 (RF-08, AD-051) — Dada a parte "Montagem" sem o campo `colunas`, quando o usuário tira "Cancelado" vazia e põe "Feito" antes de "Em andamento" no painel Colunas, então o arquivo de "Montagem" passa a ter `colunas: [A fazer, Feito, Em andamento]` e o quadro mostra as colunas nessa ordem.
+- CA-11 (RN-05) — Dada a parte com `colunas: [A fazer]` e um cartão com `status: Feito`, quando o Kanban é aberto, então "Feito" aparece como coluna no fim, com o cartão.
+- CA-12 (RN-06) — Dado o painel Colunas, quando o usuário cria a coluna "Revisão", então ela aparece no quadro e "Revisão" entra na lista de status.
