@@ -8,9 +8,9 @@ use crate::workspace::{TipoPagina, interpretar_pagina, separar};
 use serde::Deserialize;
 use std::path::{Path, PathBuf};
 
-/// Propriedades editáveis no painel. `id` (AD-004), `tipo` (RN-05, M2), `pai`, `projeto` e
-/// `coluna` ficam de fora.
-pub const EDITAVEIS: [&str; 4] = ["status", "prioridade", "prazo", "tags"];
+/// Propriedades editáveis pelo app. `id` (AD-004), `tipo` (só por `virar_parte`), `pai`, `projeto` e
+/// `coluna` ficam de fora. `colunas` (Kanban da parte, AD-051) só vale em partes.
+pub const EDITAVEIS: [&str; 5] = ["status", "prioridade", "prazo", "tags", "colunas"];
 
 /// Valor vindo da interface: texto (status, prioridade, prazo) ou lista (tags).
 #[derive(Debug, Clone, Deserialize, PartialEq)]
@@ -25,6 +25,9 @@ pub fn gravar_propriedade(raiz: &Path, caminho: &str, campo: &str, valor: Option
     let arquivo = arquivo_da_pagina(raiz, caminho)?;
     let linha = valor_em_yaml(campo, valor)?;
     let texto = std::fs::read_to_string(&arquivo).map_err(|e| format!("não foi possível ler: {e}"))?;
+    if campo == "colunas" && interpretar_pagina(caminho, &texto)?.tipo != TipoPagina::Parte {
+        return Err("só partes têm colunas de Kanban".into());
+    }
     let novo = trocar_propriedade(&texto, campo, linha.as_deref()).ok_or("a página não tem cabeçalho")?;
     // Confere antes de gravar: a página continua válida e com o valor pedido.
     interpretar_pagina(caminho, &novo).map_err(|e| format!("o valor deixaria a página inválida: {e}"))?;
@@ -164,12 +167,12 @@ pub(crate) fn valor_em_yaml(campo: &str, valor: Option<&Valor>) -> Result<Option
     }
     match (campo, valor) {
         (_, None) => Ok(None),
-        ("tags", Some(Valor::Lista(itens))) => {
+        ("tags" | "colunas", Some(Valor::Lista(itens))) => {
             let itens: Vec<String> =
                 itens.iter().map(|t| uma_linha(t)).filter(|t| !t.is_empty()).map(|t| texto_yaml(&t, true)).collect();
             Ok((!itens.is_empty()).then(|| format!("[{}]", itens.join(", "))))
         }
-        ("tags", _) => Err("`tags` precisa ser uma lista".into()),
+        ("tags" | "colunas", _) => Err(format!("`{campo}` precisa ser uma lista")),
         (_, Some(Valor::Texto(t))) => {
             let t = uma_linha(t);
             if t.is_empty() {
@@ -413,5 +416,28 @@ mod testes {
         assert!(repetida.unwrap_err().contains("Já existe uma parte"));
         assert_eq!(ficou, isolada.replace("01G", "01M"));
         assert!(sem_pai.is_err() && primaria.is_err());
+    }
+    /// `kanban-da-parte` CA-09 (AD-051): `colunas` grava como lista, só em partes; lista vazia volta ao padrão.
+    #[test]
+    fn colunas_da_parte_gravam_como_lista() {
+        let r = workspace("colunas");
+        std::fs::create_dir_all(r.join("projetos/video/partes")).unwrap();
+        let c = "projetos/video/partes/Montagem.md";
+        std::fs::write(r.join(c), "---\nid: 01M\ntipo: parte\npai: 01P\nprojeto: 01P\n---\nCorpo\n").unwrap();
+        let lista = |v: &[&str]| Valor::Lista(v.iter().map(|s| s.to_string()).collect());
+
+        gravar_propriedade(&r, c, "colunas", Some(&lista(&["A fazer", "Feito", "Nota: x"]))).unwrap();
+        let texto = std::fs::read_to_string(r.join(c)).unwrap();
+        let p = interpretar_pagina(c, &texto).unwrap();
+        gravar_propriedade(&r, c, "colunas", Some(&lista(&[]))).unwrap();
+        let padrao = std::fs::read_to_string(r.join(c)).unwrap();
+        let em_tarefa = gravar_propriedade(&r, "projetos/video/tarefas/Revisar roteiro.md", "colunas", Some(&lista(&["A fazer"])));
+        let texto_solto = gravar_propriedade(&r, c, "colunas", Some(&Valor::Texto("A fazer".into())));
+        std::fs::remove_dir_all(&r).unwrap();
+
+        assert_eq!(p.colunas, Some(vec!["A fazer".to_string(), "Feito".to_string(), "Nota: x".to_string()]));
+        assert!(texto.ends_with("---\nCorpo\n"));
+        assert_eq!(padrao, "---\nid: 01M\ntipo: parte\npai: 01P\nprojeto: 01P\n---\nCorpo\n");
+        assert!(em_tarefa.is_err() && texto_solto.is_err());
     }
 }

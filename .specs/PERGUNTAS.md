@@ -6,7 +6,7 @@ Criado em 2026-12-12 pelo spec-writer. Ordenado por prioridade. Quando uma pergu
 |---|---|---|
 | Bloqueante | — | Q-001 a Q-008, Q-030 a Q-034 |
 | Importante | — | Q-009 a Q-021, Q-035 a Q-039 |
-| Importante (M2) | Q-041 | Q-040 |
+| Importante (M2) | — | Q-040, Q-041 |
 | Pode esperar | Q-023, Q-024, Q-026, Q-028, Q-029 | Q-022, Q-025, Q-027 |
 
 Rodada 2 (2026-12-12): Q-030 a Q-036 surgiram das respostas da rodada 1. As decisões podem mudar durante os testes (AD-032).
@@ -534,6 +534,8 @@ Rodada 2 (2026-12-12): Q-030 a Q-036 surgiram das respostas da rodada 1. As deci
 - **Recomendação:** Mover — mantém a regra de AD-038 e a pasta legível fora do app.
 
 ## Q-041 — Colunas personalizadas com as colunas vindas do status
+
+**✅ Respondida em 2026-12-26 → AD-051:** Cada parte escolhe e ordena seus valores de status (recomendação aceita).
 
 - **Prioridade:** importante (trava a fase 4 da atividade "Kanban da parte")
 - **Rótulo:** Colunas
