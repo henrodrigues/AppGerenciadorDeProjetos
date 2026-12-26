@@ -3,7 +3,7 @@
 ## Contexto
 Um campo da própria página define se ela é parte ou tarefa (`docs/ESPECIFICACAO.md:15`). Tarefa pode virar parte a qualquer momento; parte continua parte até ser excluída (`docs/ESPECIFICACAO.md:30`). No M1 a coluna `tipo` ficou travada (AD-046); no M2 ela destrava para essa única mudança. O arquivo acompanha o tipo e vai de `tarefas/` para `partes/` (AD-049), como na conversão de arquivos (AD-038).
 
-Status: em desenvolvimento (atividade "Kanban da parte", #35).
+Status: existente (atividade "Kanban da parte", #35, PR #40).
 
 ## Usuários envolvidos
 Usuário único.
