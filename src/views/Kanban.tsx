@@ -13,7 +13,8 @@ import {
   colunasDaParte,
   colunasDoQuadro,
   moverColuna,
-  partesDoProjeto,
+  nomeComCaminho,
+  partesEmArvore,
 } from "../kanban/quadro";
 
 interface Props {
@@ -60,8 +61,9 @@ export default function Kanban({
       </section>
     );
   }
-  const partes = partesDoProjeto(paginas, primaria.id);
-  const escolhida = partes.find((p) => p.id === parte) ?? partes[0];
+  const arvore = partesEmArvore(paginas, primaria.id);
+  const noEscolhido = arvore.find((n) => n.parte.id === parte) ?? arvore[0];
+  const escolhida = noEscolhido?.parte;
   const cartoes = escolhida ? cartoesDaParte(paginas, escolhida) : [];
 
   /** Soltar um cartão numa coluna grava o status dela no arquivo (RF-06, RN-02). */
@@ -113,9 +115,9 @@ export default function Kanban({
               value={escolhida.id}
               onChange={(e) => onEscolherParte(e.target.value)}
             >
-              {partes.map((p) => (
-                <option key={p.id} value={p.id}>
-                  ◆ {p.titulo}
+              {arvore.map((n) => (
+                <option key={n.parte.id} value={n.parte.id}>
+                  ◆ {nomeComCaminho(n.caminho)}
                 </option>
               ))}
             </select>
@@ -154,6 +156,23 @@ export default function Kanban({
           </>
         )}
       </header>
+      {noEscolhido && (
+        <nav className="kanban-caminho" aria-label="Caminho da parte">
+          <span>{primaria.titulo}</span>
+          {noEscolhido.caminho.map((p) => (
+            <span key={p.id} className="kanban-nivel">
+              <span className="kanban-separador">›</span>
+              {p.id === escolhida!.id ? (
+                <strong aria-current="page">◆ {p.titulo}</strong>
+              ) : (
+                <button type="button" className="kanban-link" onClick={() => onEscolherParte(p.id)}>
+                  ◆ {p.titulo}
+                </button>
+              )}
+            </span>
+          ))}
+        </nav>
+      )}
       {(erroNova ?? edicao.erro) && <p className="criar-erro topo-erro">{erroNova ?? edicao.erro}</p>}
 
       {!escolhida ? (

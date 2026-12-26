@@ -1,10 +1,10 @@
 # Diário de atividades
 
-**Em foco agora:** Partes aninhadas · Fase 2 — Navegar entre níveis
+**Em foco agora:** Partes aninhadas · Fase 3 — Excluir parte
 
 | Atividade | Fase atual | Status | Última atualização | Próximo passo | Issue | Plano |
 |---|---|---|---|---|---|---|
-| Partes aninhadas | Fase 2 — Navegar entre níveis | em desenvolvimento | 26/12/2026 | Fase 1 concluída (PR #49); pedir permissão para começar a fase 2 (seletor em árvore e caminho no topo) | #45 (fase: #47) | [plano](planos/partes-aninhadas.md) |
+| Partes aninhadas | Fase 3 — Excluir parte | em desenvolvimento | 26/12/2026 | Fase 2 concluída (PR #50); pedir permissão para começar a fase 3 (excluir parte) | #45 (fase: #48) | [plano](planos/partes-aninhadas.md) |
 | Kanban da parte | Fase 4 — Colunas personalizadas | resolvida | 26/12/2026 | Concluída e validada pelo usuário | #35 (fase: #39) | [plano](planos/kanban-da-parte.md) |
 | Base de dados | Fase 3 — Filtrar, ordenar e buscar | resolvida | 25/12/2026 | Concluída e validada pelo usuário; M1 completo | #27 (fase: #30) | [plano](planos/base-de-dados.md) |
 | Editor de página | Fase 3 — Imagens | resolvida | 25/12/2026 | Concluída e validada pelo usuário; próxima atividade: Base de dados | #19 | [plano](planos/editor-de-pagina.md) |

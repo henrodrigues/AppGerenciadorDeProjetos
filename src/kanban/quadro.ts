@@ -17,6 +17,40 @@ export function partesDoProjeto(paginas: Pagina[], projeto: string): Pagina[] {
     .sort((a, b) => a.titulo.localeCompare(b.titulo, "pt-BR"));
 }
 
+export interface ParteNaArvore {
+  parte: Pagina;
+  /** Da parte de cima até a própria parte (parte-aninhada RF-05, RF-06). */
+  caminho: Pagina[];
+}
+
+/**
+ * Partes do projeto em ordem de árvore (parte-aninhada RF-05): cada subparte logo abaixo da parte
+ * de cima, irmãs em ordem de título. Parte cujo `pai` não é outra parte do projeto fica na raiz;
+ * um ciclo nos arquivos não trava a lista, e nenhuma parte some.
+ */
+export function partesEmArvore(paginas: Pagina[], projeto: string): ParteNaArvore[] {
+  const partes = partesDoProjeto(paginas, projeto);
+  const ids = new Set(partes.map((p) => p.id));
+  const filhas = (id: string) => partes.filter((p) => p.pai === id && p.id !== id);
+  const saida: ParteNaArvore[] = [];
+  const vistas = new Set<string>();
+  const visitar = (parte: Pagina, acima: Pagina[]) => {
+    if (vistas.has(parte.id)) return;
+    vistas.add(parte.id);
+    const caminho = [...acima, parte];
+    saida.push({ parte, caminho });
+    for (const f of filhas(parte.id)) visitar(f, caminho);
+  };
+  for (const p of partes) if (!p.pai || !ids.has(p.pai) || p.pai === p.id) visitar(p, []);
+  for (const p of partes) visitar(p, []); // sobras de um ciclo
+  return saida;
+}
+
+/** Nome da parte com o caminho, para o seletor: "Montagem › Cortar cenas". */
+export function nomeComCaminho(caminho: Pagina[]): string {
+  return caminho.map((p) => p.titulo).join(" › ");
+}
+
 /** Cartões da parte: as páginas cujo `pai` é a parte (RF-02), em ordem de título. */
 export function cartoesDaParte(paginas: Pagina[], parte: Pagina): Pagina[] {
   return paginas
