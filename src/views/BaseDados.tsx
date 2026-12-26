@@ -12,6 +12,7 @@ import {
   buscar,
   colunasDaBase,
   corDaEtiqueta,
+  eTarefaIsolada,
   filtrar,
   linhasDaBase,
   opcoesDoFiltro,
@@ -260,6 +261,7 @@ export default function BaseDados({
                     pagina={p}
                     rotulo={TIPOS[p.tipo]}
                     className="base-fixa"
+                    podeMudar={eTarefaIsolada(p)}
                     onVirarParte={() => edicao.virarParte(p)}
                   />
                 </td>

@@ -1,7 +1,7 @@
 // Testes das regras da grade (base-de-dados CA-01 a CA-03).
 import { describe, expect, test } from "vitest";
 import type { Pagina } from "../types";
-import { buscar, colunasDaBase, eTarefaIsolada, corDaEtiqueta, filtrar, linhasDaBase, opcoesDoFiltro, ordenar, projetos } from "./grade";
+import { buscar, colunasDaBase, eTarefaIsolada, podeVirarParte, corDaEtiqueta, filtrar, linhasDaBase, opcoesDoFiltro, ordenar, projetos } from "./grade";
 import type { Listas } from "../types";
 
 const pg = (id: string, titulo: string, tipo: Pagina["tipo"], pai?: string, extra: Partial<Pagina> = {}): Pagina => ({
@@ -150,4 +150,13 @@ test("marcar-parte-tarefa RN-04: só tarefa isolada pode virar parte", () => {
   expect(eTarefaIsolada(pg("d", "Dentro", "tarefa", "parte1"))).toBe(false);
   expect(eTarefaIsolada(pg("s", "Sem pai", "tarefa"))).toBe(false);
   expect(eTarefaIsolada(pg("p", "Parte", "parte", "P"))).toBe(false);
+});
+
+test("parte-aninhada: tarefa de parte também pode virar parte (AD-054)", () => {
+  const paginas = [pg("P", "Projeto", "primaria"), pg("m", "Montagem", "parte", "P"), pg("x", "Outra tarefa", "tarefa", "P")];
+  expect(podeVirarParte(pg("t", "Isolada", "tarefa", "P"), paginas)).toBe(true);
+  expect(podeVirarParte(pg("c", "Cortar", "tarefa", "m"), paginas)).toBe(true);
+  expect(podeVirarParte(pg("d", "Detalhe", "tarefa", "x"), paginas)).toBe(false);
+  expect(podeVirarParte(pg("s", "Sem pai", "tarefa"), paginas)).toBe(false);
+  expect(podeVirarParte(pg("m2", "Parte", "parte", "m"), paginas)).toBe(false);
 });

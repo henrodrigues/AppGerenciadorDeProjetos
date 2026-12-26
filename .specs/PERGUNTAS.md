@@ -6,8 +6,8 @@ Criado em 2026-12-12 pelo spec-writer. Ordenado por prioridade. Quando uma pergu
 |---|---|---|
 | Bloqueante | — | Q-001 a Q-008, Q-030 a Q-034 |
 | Importante | — | Q-009 a Q-021, Q-035 a Q-039 |
-| Importante (M2) | — | Q-040, Q-041 |
-| Pode esperar | Q-023, Q-024, Q-026, Q-028, Q-029 | Q-022, Q-025, Q-027 |
+| Importante (M2) | — | Q-040, Q-041, Q-042 |
+| Pode esperar | Q-023, Q-026, Q-028, Q-029 | Q-022, Q-024, Q-025, Q-027 |
 
 Rodada 2 (2026-12-12): Q-030 a Q-036 surgiram das respostas da rodada 1. As decisões podem mudar durante os testes (AD-032).
 
@@ -549,6 +549,20 @@ Rodada 2 (2026-12-12): Q-030 a Q-036 surgiram das respostas da rodada 1. As deci
 - **Recomendação:** Cada parte escolhe e ordena seus valores de status — personaliza por parte sem separar Kanban e status.
 - **Se não respondida:** a fase 4 não começa.
 
+## Q-042 — Excluir página: Lixeira ou apagar de vez
+
+**✅ Respondida em 2026-12-26 → AD-053:** Lixeira do Windows (recomendação aceita).
+
+- **Prioridade:** importante
+- **Rótulo:** Lixeira
+- **Afeta:** features/excluir-parte/spec.md › RF-04
+- **Contexto:** AD-052 define o que acontece com o que está dentro de uma parte excluída, mas não o que acontece com o arquivo da própria parte.
+- **Pergunta:** Excluir uma página deve mandar o arquivo para a Lixeira do Windows ou apagar de vez?
+- **Opções:**
+  1. **Lixeira do Windows** — dá para restaurar por lá
+  2. **Apagar de vez** — o arquivo some do disco
+- **Recomendação:** Lixeira — um engano tem volta sem nada a mais no app.
+
 ---
 
 # Podem esperar
@@ -582,6 +596,8 @@ Rodada 2 (2026-12-12): Q-030 a Q-036 surgiram das respostas da rodada 1. As deci
 - **Se não respondida:** ficam fora.
 
 ## Q-024 — Excluir uma parte
+
+**✅ Respondida em 2026-12-26 → AD-052:** Sobe um nível (opção 1).
 
 - **Prioridade:** pode esperar
 - **Rótulo:** Exclusão

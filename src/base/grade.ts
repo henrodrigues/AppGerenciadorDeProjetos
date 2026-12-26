@@ -28,9 +28,14 @@ export function linhasDaBase(paginas: Pagina[], primaria: Pagina): Pagina[] {
     );
 }
 
-/** Tarefa isolada (filha direta da primária): a única que pode virar parte por aqui (AD-049, RN-04). */
+/** Tarefa isolada: filha direta da primária (AD-049). */
 export function eTarefaIsolada(p: Pagina): boolean {
   return p.tipo === "tarefa" && p.pai === p.projeto;
+}
+
+/** Tarefa que pode virar parte: isolada (AD-049) ou de uma parte, virando subparte (AD-054). */
+export function podeVirarParte(p: Pagina, paginas: Pagina[]): boolean {
+  return eTarefaIsolada(p) || (p.tipo === "tarefa" && paginas.some((x) => x.id === p.pai && x.tipo === "parte"));
 }
 
 /** Colunas da grade: as escolhidas na criação do projeto (RF-02, AD-043), na ordem do cabeçalho. */

@@ -9,6 +9,7 @@ import EditorDeConteudo from "../editor/EditorDeConteudo";
 import { GravacaoAutomatica, mudancaExterna } from "../editor/gravacao";
 import type { Listas, Pagina as PaginaT } from "../types";
 import { DaLista, Texto, TipoDaPagina, lerTags, useEdicao } from "./campos";
+import { podeVirarParte } from "../base/grade";
 
 interface Props {
   raiz: string;
@@ -38,6 +39,7 @@ export default function Pagina({ raiz, paginas, listas, escolhida, onEscolher, o
             raiz={raiz}
             pagina={pagina}
             projeto={paginas.find((p) => p.id === pagina.projeto && p.tipo === "primaria")}
+            podeVirarParte={podeVirarParte(pagina, paginas)}
             listas={listas}
             onAbrirKanban={onAbrirKanban}
             onMudou={onMudou}
@@ -108,12 +110,14 @@ function Propriedades({
   pagina,
   projeto,
   listas,
+  podeVirarParte,
   onAbrirKanban,
   onMudou,
 }: {
   raiz: string;
   pagina: PaginaT;
   projeto?: PaginaT;
+  podeVirarParte: boolean;
   listas: Listas;
   onAbrirKanban: (id: string) => void;
   onMudou: () => Promise<void>;
@@ -149,6 +153,7 @@ function Propriedades({
             pagina={pagina}
             rotulo={TIPOS[pagina.tipo]}
             className="prop-fixa"
+            podeMudar={podeVirarParte}
             onVirarParte={() => edicao.virarParte(pagina)}
           />
           {pagina.tipo === "parte" && (

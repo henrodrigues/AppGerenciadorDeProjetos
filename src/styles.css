@@ -320,3 +320,5 @@ select.etiqueta { padding: 2px 6px; }
 .kanban-painel-novo { display: flex; gap: 6px; }
 .kanban-painel-novo .base-busca { flex: 1; width: auto; }
 .kanban-painel-padrao { align-self: flex-start; font-size: 12px; }
+.kanban-rodape { display: flex; justify-content: flex-start; }
+.kanban-tipo { padding: 1px 6px; color: var(--texto-suave); font-size: 12px; }

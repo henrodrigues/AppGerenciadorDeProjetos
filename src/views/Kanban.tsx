@@ -5,8 +5,8 @@ import { useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { hoje } from "../datas";
 import type { Listas, Pagina } from "../types";
-import { Texto, useEdicao } from "./campos";
-import { corDaEtiqueta, projetos } from "../base/grade";
+import { Texto, TipoDaPagina, useEdicao } from "./campos";
+import { corDaEtiqueta, podeVirarParte, projetos } from "../base/grade";
 import {
   SEM_STATUS,
   cartoesDaParte,
@@ -213,6 +213,9 @@ export default function Kanban({
                     key={c.id}
                     pagina={c}
                     listas={listas}
+                    podeVirarParte={podeVirarParte(c, paginas)}
+                    onVirarParte={() => edicao.virarParte(c)}
+                    onAbrirKanban={() => onEscolherParte(c.id)}
                     arrastado={arrastando === c.id}
                     onArrastar={(sim) => {
                       setArrastando(sim ? c.id : null);
@@ -237,12 +240,18 @@ export default function Kanban({
 function Cartao({
   pagina,
   listas,
+  podeVirarParte,
+  onVirarParte,
+  onAbrirKanban,
   arrastado,
   onArrastar,
   onAbrir,
 }: {
   pagina: Pagina;
   listas: Listas;
+  podeVirarParte: boolean;
+  onVirarParte: () => Promise<void>;
+  onAbrirKanban: () => void;
   arrastado: boolean;
   onArrastar: (sim: boolean) => void;
   onAbrir: () => void;
@@ -281,6 +290,28 @@ function Cartao({
               {t}
             </span>
           ))}
+        </span>
+      )}
+      {/* tarefa vira subparte (AD-054); subparte abre o próprio Kanban (parte-aninhada RF-04) */}
+      {(podeVirarParte || pagina.tipo === "parte") && (
+        <span
+          className="kanban-rodape"
+          onClick={(e) => e.stopPropagation()}
+          onKeyDown={(e) => e.stopPropagation()}
+        >
+          {pagina.tipo === "parte" ? (
+            <button type="button" className="base-kanban" onClick={onAbrirKanban}>
+              Abrir Kanban
+            </button>
+          ) : (
+            <TipoDaPagina
+              pagina={pagina}
+              rotulo="Tarefa"
+              className="kanban-tipo"
+              podeMudar
+              onVirarParte={onVirarParte}
+            />
+          )}
         </span>
       )}
     </div>
