@@ -29,7 +29,7 @@ Criar partes dentro de partes, sem limite de profundidade, navegar entre os nív
 
 | # | Fase | Sub-issue | Branch | Status | Atualizado |
 |---|---|---|---|---|---|
-| 1 | Parte terciária | #46 | `feat/46-parte-terciaria` | em desenvolvimento | 26/12/2026 |
+| 1 | Parte terciária | #46 | `feat/46-parte-terciaria` | concluída (PR #49) | 26/12/2026 |
 | 2 | Navegar entre níveis | #47 | — | não iniciada | — |
 | 3 | Excluir parte | #48 | — | não iniciada | — |
 
@@ -40,7 +40,7 @@ Criar partes dentro de partes, sem limite de profundidade, navegar entre os nív
   - [x] `virar_parte` aceita tarefa cujo `pai` é uma parte do mesmo projeto (AD-054)
   - [x] Cartão do Kanban oferece "virar parte", com confirmação; o painel da página também
   - [x] Cartão de subparte com ◆ e atalho "Abrir Kanban"
-  - [ ] Testes e CI verde; conferência no app
+  - [x] Testes e CI verde; conferência no app
 - **Pronto quando:** `parte-aninhada` CA-01 a CA-04 e CA-07 passam.
 
 ### Fase 2 — Navegar entre níveis
